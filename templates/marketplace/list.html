@@ -6,7 +6,6 @@
 {% block content %}
 <div class="spread row">
   <div><p class="eyebrow">TUTOR MARKETPLACE</p><h1>Learn from local tutors, inside your own classroom</h1><p class="muted">Every course opens in the same free 12-state loop. Pay per chapter or for a full course.</p></div>
-  <a class="btn-dark" href="/auth/?mode=signup">Open Creator Studio</a>
 </div>
 
 <form method="get" class="card" style="margin:24px 0">
@@ -27,7 +26,7 @@
       <p class="muted">{{ course.description|truncatechars:120 }}</p>
       <div class="row"><span class="pill line">{{ course.chapters.count }} chapters</span><span class="pill green">₹{{ course.price_per_chapter }} / chapter</span></div>
       <p class="small muted" style="margin-top:14px">by {{ course.tutor.get_full_name|default:course.tutor.username }} · {{ course.languages|join:", " }}</p>
-      <a class="btn-primary" href="{% url 'market-course' course_id=course.id %}">View course</a>
+      <div class="row" style="margin-top:16px"><a class="btn-dark btn-small" href="{% url 'market-course' course_id=course.id %}">View course <span aria-hidden="true">→</span></a></div>
     </article>
   {% empty %}
     <div class="dashed"><h2>No courses found</h2><p class="muted">Try different filters, or upload your own chapter for free.</p><a class="btn-primary" href="{% url 'upload' %}">Upload a chapter</a></div>

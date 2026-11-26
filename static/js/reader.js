@@ -18,6 +18,8 @@
     if (!node) return;
     wordNodes.forEach((element) => element.classList.remove("current"));
     node.classList.add("current");
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    node.scrollIntoView({ block: "nearest", behavior });
     if (item.aligned) {
       node.classList.add("aligned");
       node.classList.remove("mispronounced");

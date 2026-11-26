@@ -18,13 +18,56 @@
       <span class="pill line">Dyslexia UI</span><span class="pill line">3-2-1 &amp; 2-7-30</span>
     </div>
   </div>
-  <div class="hero-card">
-    <p class="eyebrow">04 · Read aloud</p>
-    <div class="reader-line">
-      Plants make their own food by <span class="mark-purple">pho-to-syn-the-sis</span> using <span class="mark-green">sunlight</span>.
+  <div class="hero-card" data-slider tabindex="0" aria-label="Five live classroom slides"
+>
+    <div class="hero-card-head">
+      <p class="eyebrow">04 · Read aloud</p>
+      <span class="live-badge"><span class="live-dot"></span>LIVE TRANSCRIPT</span>
     </div>
-    <p class="small muted" style="margin-top:18px">green = aligned &nbsp; red = needs practice &nbsp; purple = now reading</p>
-    <div class="notice" style="margin-top:18px"><strong>Kathaa says:</strong> “Almost! Listen: pho-to-syn-the-sis. Now you try, slowly.”</div>
+    <div class="hero-card-viewport">
+      <div class="hero-card-track" data-slider-track>
+        <article class="hero-card-slide active" data-slide="0">
+          <div class="transcript-step-head"><span class="pill">04 · Read aloud</span><span class="small muted">Karaoke on</span></div>
+          <div class="reader-line">
+            Plants make their own food by <span class="mark-purple">pho-to-syn-the-sis</span> using <span class="mark-green">sunlight</span>.
+          </div>
+          <p class="small muted" style="margin-top:14px">green = aligned &nbsp; red = needs practice &nbsp; purple = now reading</p>
+          <div class="notice ai" style="margin-top:14px"><strong>Kathaa says:</strong> “Almost! Listen: pho-to-syn-the-sis. Now you try, slowly.”</div>
+        </article>
+        <article class="hero-card-slide" data-slide="1">
+          <div class="transcript-step-head"><span class="pill amber">05 · Recall lock</span><span class="small muted">3× read complete</span></div>
+          <p class="reader-line">The text blurs. Riya says photosynthesis in her own words.</p>
+          <p class="small muted" style="margin-top:12px">Only a clear recall unlocks the next state.</p>
+          <div class="notice ai" style="margin-top:12px"><strong>Kathaa says:</strong> “Good. Say it once more without looking.”</div>
+        </article>
+        <article class="hero-card-slide" data-slide="2">
+          <div class="transcript-step-head"><span class="pill green">06 · Explain</span><span class="small muted">Everyday analogy</span></div>
+          <p class="reader-line">“Like a kitchen making food from sunlight.”</p>
+          <p class="small muted" style="margin-top:12px">Kathaa listens to the explanation, not just the words.</p>
+          <div class="notice ai" style="margin-top:12px"><strong>Kathaa says:</strong> “Yes. Now tell me why leaves look green.”</div>
+        </article>
+        <article class="hero-card-slide" data-slide="3">
+          <div class="transcript-step-head"><span class="pill">07 · Oral quiz</span><span class="small muted">Recall check</span></div>
+          <p class="reader-line">What does a plant need to make its food?</p>
+          <p class="small muted" style="margin-top:12px">A short spoken answer keeps the loop active.</p>
+          <div class="notice ai" style="margin-top:12px"><strong>Kathaa says:</strong> “Close. Try: sunlight, water and air.”</div>
+        </article>
+        <article class="hero-card-slide" data-slide="4">
+          <div class="transcript-step-head"><span class="pill amber">08 · Homework</span><span class="small muted">2-7-30 plan</span></div>
+          <p class="reader-line">Three hard words come back tomorrow.</p>
+          <p class="small muted" style="margin-top:12px">Mistakes are saved, never simply corrected away.</p>
+          <div class="notice ai" style="margin-top:12px"><strong>Kathaa says:</strong> “I saved pho-to-syn-the-sis for Day 2, 7 and 30.”</div>
+        </article>
+      </div>
+    </div>
+    <div class="hero-card-controls">
+      <button type="button" class="slider-dot active" data-slide-to="0" aria-label="Show read aloud"></button>
+      <button type="button" class="slider-dot" data-slide-to="1" aria-label="Show recall lock"></button>
+      <button type="button" class="slider-dot" data-slide-to="2" aria-label="Show explanation"></button>
+      <button type="button" class="slider-dot" data-slide-to="3" aria-label="Show oral quiz"></button>
+      <button type="button" class="slider-dot" data-slide-to="4" aria-label="Show homework"></button>
+      <span class="slider-status"><span data-slider-current>1</span> / 5 · auto</span>
+    </div>
   </div>
 </section>
 

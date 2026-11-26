@@ -21,7 +21,10 @@ def home(request):
     sessions = Session.objects.filter(user=request.user).select_related("chapter").order_by("-started_at")
     continue_session = sessions.filter(ended_at__isnull=True).order_by("-id").first()
     due = due_tasks_for(request.user)
-    mistakes = MistakeLedger.objects.filter(user=request.user).order_by("-slip_count")[:8]
+    mistake_qs = MistakeLedger.objects.filter(user=request.user)
+    mistakes = mistake_qs.order_by("-slip_count")[:8]
+    word_count = mistake_qs.count()
+    fixed_count = mistake_qs.filter(status=MistakeLedger.Status.FIXED).count()
     owned_chapters = Chapter.objects.filter(owner=request.user)
     purchased_references = []
     if request.user.role == User.Role.STUDENT:
@@ -38,6 +41,8 @@ def home(request):
             "continue_session": continue_session,
             "due": due,
             "mistakes": mistakes,
+            "word_count": word_count,
+            "fixed_count": fixed_count,
             "chapters": chapters,
             "owned_chapters": owned_chapters,
             "notes": notes,

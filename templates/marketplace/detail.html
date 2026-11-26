@@ -27,11 +27,18 @@
   <aside class="stack">
     <div class="card card-accent">
       <h3>Choose an unlock</h3>
-      <form method="post">
+      <form method="post" data-unlock-form data-chapter-price="{{ course.price_per_chapter }}" data-course-price="{{ course.full_course_price }}">
         {% csrf_token %}
-        <div class="field"><label>Unlock option</label><select name="scope" id="unlock-scope"><option value="chapter">This chapter · ₹{{ course.price_per_chapter }}</option><option value="course">Full course · ₹{{ course.full_course_price }}</option></select></div>
-        <div class="field" id="chapter-select"><label>Chapter</label><select name="chapter_id">{% for chapter in chapters %}<option value="{{ chapter.id }}">{{ chapter.index }} · {{ chapter.title }}</option>{% endfor %}</select></div>
-        <button class="btn-primary" type="submit">Pay with UPI or card</button>
+        <div class="stack" style="gap:8px;margin-top:12px">
+          <label class="pay-option"><input type="radio" name="scope" value="chapter" checked><span>This chapter</span><strong>₹{{ course.price_per_chapter }}</strong></label>
+          <label class="pay-option"><input type="radio" name="scope" value="course"><span>Full course</span><strong>₹{{ course.full_course_price }}</strong></label>
+        </div>
+        <div class="field" data-chapter-select style="margin-top:12px"><label>Chapter</label><select name="chapter_id">{% for chapter in chapters %}<option value="{{ chapter.id }}">{{ chapter.index }} · {{ chapter.title }}</option>{% endfor %}</select></div>
+        <div class="pay-methods" style="margin-top:12px">
+          <label class="btn-dark pay-method"><input type="radio" name="payment_method" value="upi" checked>Pay with UPI</label>
+          <label class="btn-ghost pay-method"><input type="radio" name="payment_method" value="card">Card</label>
+        </div>
+        <button class="btn-primary" type="submit" style="margin-top:12px">Pay <span data-pay-amount>₹{{ course.price_per_chapter }}</span> and unlock</button>
       </form>
       <p class="small muted" style="margin-top:14px">You can always keep studying free with your own upload. 80% of this sale goes to the tutor.</p>
     </div>

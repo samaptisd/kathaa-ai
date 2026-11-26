@@ -11,10 +11,11 @@ class AuthView(View):
     template_name = "accounts/auth.html"
 
     def get(self, request):
+        mode = "signup" if request.GET.get("mode") == "signup" else "signin"
         return render(
             request,
             self.template_name,
-            {"mode": "signin", "login_form": AuthenticationForm(), "form": SignUpForm()},
+            {"mode": mode, "login_form": AuthenticationForm(), "form": SignUpForm()},
         )
 
     def post(self, request):

@@ -37,7 +37,7 @@
 
       <h3 style="margin-top:26px">Account</h3>
       <div class="notice"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><p class="small muted">Class {{ request.user.class_level|default:"—" }} · {{ request.user.get_role_display }}</p></div>
-      <div class="row" style="margin-top:12px"><a class="btn-ghost btn-small" href="{% url 'logout' %}">Sign out</a>
+      <div class="row" style="margin-top:12px"><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn-small btn-ghost" type="submit">Sign out</button></form>
         <form method="post" action="{% url 'delete-data' %}">{% csrf_token %}<button class="btn-small btn-ghost" type="submit" onclick="return confirm('Delete my data?')">Delete my data</button></form>
       </div>
     </section>

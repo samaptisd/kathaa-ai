@@ -8,7 +8,14 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   padding: 28px 30px;
+  max-height: 460px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
 }
+.reader::-webkit-scrollbar { width: 8px; }
+.reader::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--primary); }
+.reader .word { scroll-margin: 24px; }
 .reader .word { border-radius: 8px; padding: 1px 3px; transition: background 160ms ease, color 160ms ease; }
 .reader .word.aligned { color: var(--success); background: var(--success-tint); }
 .reader .word.mispronounced { color: var(--error); background: var(--error-tint); border-bottom: 2px solid var(--error); }

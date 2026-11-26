@@ -1,31 +1,39 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}Welcome to Kathaa · Sign in{% endblock %}
-{% block page_class %}page-wide{% endblock %}
+{% block title %}Kathaa AI · {% if mode == 'signup' %}Create account{% else %}Welcome back{% endif %}{% endblock %}
+{% block page_class %}auth-page{% endblock %}
 
 {% block content %}
-<div class="grid grid-2" style="align-items:start">
-  <section class="card">
-    <p class="eyebrow">Kathaa AI</p>
-    <h1>{% trans "Welcome to Kathaa" %}</h1>
-    <p class="muted">{% trans "Sign in or create an account to continue." %}</p>
-    <div class="row" style="margin:18px 0">
-      <a class="pill {% if mode == 'signin' %}{% else %}line{% endif %}" href="{% url 'auth' %}">{% trans "Sign in" %}</a>
-      <a class="pill {% if mode == 'signup' %}{% else %}line{% endif %}" href="/auth/?mode=signup">{% trans "Create account" %}</a>
+<div class="auth-shell">
+  <section class="auth-card" data-tilt>
+    <div class="auth-card-top">
+      <div class="brand auth-brand"><span class="brand-mark">क</span><span>Kathaa AI</span></div>
+      <span class="live-badge"><span class="live-dot"></span>AI TUTOR ONLINE</span>
+    </div>
+
+    <div class="auth-heading">
+      <p class="eyebrow">{% if mode == 'signup' %}START LEARNING FREE{% else %}WELCOME BACK{% endif %}</p>
+      <h1>{% if mode == 'signup' %}Create your classroom{% else %}Welcome to Kathaa{% endif %}</h1>
+      <p class="muted">{% trans "Sign in or create an account to continue." %}</p>
+    </div>
+
+    <div class="auth-mode-switch" aria-label="{% trans 'Authentication mode' %}">
+      <a class="{% if mode == 'signin' %}active{% endif %}" href="{% url 'auth' %}">{% trans "Sign in" %}</a>
+      <a class="{% if mode == 'signup' %}active{% endif %}" href="/auth/?mode=signup">{% trans "Create account" %}</a>
     </div>
 
     {% if mode == 'signin' %}
-      <form method="post" novalidate>
+      <form method="post" novalidate class="auth-form">
         {% csrf_token %}
         <input type="hidden" name="mode" value="signin">
         <div class="field"><label for="id_username">{% trans "Phone or email" %}</label>{{ login_form.username }}</div>
         <div class="field"><label for="id_password">{% trans "Password" %}</label>{{ login_form.password }}</div>
         {% if login_form.non_field_errors %}<div class="notice error">{{ login_form.non_field_errors }}</div>{% endif %}
-        <button class="btn-primary" type="submit">{% trans "Continue" %}</button>
+        <button class="btn-primary auth-submit" type="submit" aria-label="{% trans 'Continue' %}">{% trans "Continue" %} <span aria-hidden="true">→</span></button>
       </form>
     {% else %}
-      <form method="post" novalidate>
+      <form method="post" novalidate class="auth-form">
         {% csrf_token %}
         <input type="hidden" name="mode" value="signup">
         <div class="field"><label>{% trans "I am a" %}</label>{{ form.role }}</div>
@@ -36,15 +44,37 @@
         </div>
         <div class="field"><label>{% trans "Voice language" %}</label>{{ form.voice_language }}</div>
         {% if form.errors %}<div class="notice error">{{ form.errors }}</div>{% endif %}
-        <button class="btn-primary" type="submit">{% trans "Continue" %}</button>
+        <button class="btn-primary auth-submit" type="submit" aria-label="{% trans 'Continue' %}">{% trans "Continue" %} <span aria-hidden="true">→</span></button>
       </form>
     {% endif %}
-    <p class="small muted" style="margin-top:16px">By continuing you agree to the Terms and Privacy Policy. Student accounts are always free.</p>
+
+    <p class="small muted auth-legal">By continuing you agree to the Terms and Privacy Policy. Student accounts are always free.</p>
+
+    <div class="auth-kathaa">
+      <span class="auth-kathaa-mark">क</span>
+      <p><strong>Kathaa says:</strong> “Read aloud. I will listen, correct gently and remember every hard word.”</p>
+      <span class="auth-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+    </div>
   </section>
 
-  <aside class="stack">
-    <div class="notice ai"><strong>{% trans "A classroom that speaks your child's language." %}</strong><p class="muted" style="margin-top:8px">Read aloud in Bengali, Hindi or English. Mistakes are fixed, remembered and revisited, never just auto-corrected.</p></div>
-    <div class="card card-flat"><span class="pill green">12 AI states free</span><span class="pill line" style="margin-left:8px">Dyslexia UI</span><p class="muted" style="margin-top:14px">Tutors keep <strong>80% royalty</strong> on every course sale.</p></div>
+  <aside class="auth-showcase" data-tilt>
+    <div class="auth-orb" aria-hidden="true">
+      <span class="auth-orb-ring"></span>
+      <span class="auth-orb-ring two"></span>
+      <span class="auth-orb-ring three"></span>
+      <span class="auth-orb-core">क</span>
+    </div>
+    <p class="eyebrow">LIVE CLASSROOM PREVIEW</p>
+    <h2>Every mistake becomes a lesson.</h2>
+    <div class="auth-preview-card">
+      <div class="auth-preview-line">Plants make their own food by <span class="mark-purple">pho-to-syn-the-sis</span> using <span class="mark-green">sunlight</span>.</div>
+      <div class="auth-preview-tags"><span class="pill green">aligned</span><span class="pill red">needs practice</span><span class="pill">now reading</span></div>
+      <p class="small muted" style="margin:12px 0 0">Kathaa listens, corrects gently and saves hard words for Day 2, Day 7 and Day 30.</p>
+    </div>
+    <div class="auth-chip-row">
+      <span class="pill">Bengali</span><span class="pill">Hindi</span><span class="pill">English</span>
+      <span class="pill line">Dyslexia UI</span><span class="pill line">12 AI states free</span>
+    </div>
   </aside>
 </div>
 {% endblock %}

@@ -15,7 +15,7 @@ class SignUpForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["role", "language", "class_level"]
+        fields = ["role", "class_level"]
 
     def clean_identifier(self):
         value = self.cleaned_data["identifier"].strip()

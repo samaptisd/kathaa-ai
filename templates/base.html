@@ -22,6 +22,50 @@
   data-karaoke="{% if kathaa_settings.karaoke %}on{% else %}off{% endif %}"
   data-text-size="{{ kathaa_settings.text_size|default:30 }}"
 >
+  {% if not studio %}
+  <div class="neuron-bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <g class="neuron-links">
+        <path d="M60 150 L230 250 L420 120 L610 230 L820 110 L1040 240 L1280 150" />
+        <path d="M100 620 L280 500 L470 660 L680 520 L900 650 L1120 500 L1360 620" />
+        <path d="M230 250 L280 500 L610 230 L680 520 L1040 240 L1120 500" />
+        <path d="M420 120 L470 660 L820 110 L900 650 L1280 150" />
+      </g>
+      <g class="neuron-nodes">
+        <circle cx="60" cy="150" r="5" style="--delay:0s" />
+        <circle cx="230" cy="250" r="6" style="--delay:0.4s" />
+        <circle cx="420" cy="120" r="5" style="--delay:0.8s" />
+        <circle cx="610" cy="230" r="7" style="--delay:1.2s" />
+        <circle cx="820" cy="110" r="5" style="--delay:1.6s" />
+        <circle cx="1040" cy="240" r="6" style="--delay:2s" />
+        <circle cx="1280" cy="150" r="5" style="--delay:2.4s" />
+        <circle cx="100" cy="620" r="5" style="--delay:0.2s" />
+        <circle cx="280" cy="500" r="6" style="--delay:0.6s" />
+        <circle cx="470" cy="660" r="5" style="--delay:1s" />
+        <circle cx="680" cy="520" r="7" style="--delay:1.4s" />
+        <circle cx="900" cy="650" r="5" style="--delay:1.8s" />
+        <circle cx="1120" cy="500" r="6" style="--delay:2.2s" />
+        <circle cx="1360" cy="620" r="5" style="--delay:2.6s" />
+      </g>
+    </svg>
+  </div>
+  {% endif %}
+
+  <div class="voice-bg" aria-hidden="true">
+    <div class="voice-ripples"><span></span><span></span><span></span></div>
+    <div class="voice-waveform">
+      <span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span>
+      <span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span><span style="--i:7"></span>
+      <span style="--i:8"></span><span style="--i:9"></span><span style="--i:10"></span><span style="--i:11"></span>
+      <span style="--i:12"></span><span style="--i:13"></span><span style="--i:14"></span><span style="--i:15"></span>
+      <span style="--i:16"></span><span style="--i:17"></span><span style="--i:18"></span><span style="--i:19"></span>
+    </div>
+    <div class="voice-bubble bubble-one">Read it aloud…</div>
+    <div class="voice-bubble bubble-two">Almost! Listen again.</div>
+    <div class="voice-bubble bubble-three">Good. Now explain it.</div>
+    <div class="voice-caption"><span class="voice-dot"></span>Kathaa is listening<span class="voice-dots"><i></i><i></i><i></i></span></div>
+  </div>
+
   <header class="topnav">
     <a class="brand" href="/"><span class="brand-mark">क</span><span>Kathaa AI</span></a>
     <button class="nav-toggle btn-small" type="button" data-nav-toggle aria-label="Toggle navigation">Menu</button>
@@ -42,7 +86,7 @@
       {% if request.user.is_authenticated %}
         <span class="lang-chip">{{ kathaa_settings.ui_language|default:request.user.language|upper }}</span>
         <span class="avatar" title="{{ request.user.display_name }}">{{ request.user.display_name|slice:":2"|upper }}</span>
-        <a class="btn-small btn-ghost" href="{% url 'logout' %}">Sign out</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn-small btn-ghost" type="submit">Sign out</button></form>
       {% else %}
         <a class="btn-small btn-ghost" href="{% url 'auth' %}">{% trans "Sign in" %}</a>
         <a class="btn-small btn-primary" href="/auth/?mode=signup">{% trans "Start free" %}</a>
