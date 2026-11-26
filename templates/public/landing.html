@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Kathaa AI · Every Child's Personal AI Tutor{% endblock %}
+
+{% block content %}
+<section class="hero" id="how-it-works">
+  <div>
+    <p class="eyebrow">{% trans "Every child's personal AI tutor" %}</p>
+    <h1>{% trans "Every mistake" %}<br><span>{% trans "becomes a lesson." %}</span></h1>
+    <p class="muted">{% trans "An AI classroom that speaks Bengali, Hindi and English, fixes mispronounced words instead of auto-correcting them, and remembers them for 30 days. Free for every student." %}</p>
+    <div class="row">
+      <a class="btn-primary" href="/auth/?mode=signup">{% trans "Start learning free" %}</a>
+      <a class="btn-ghost" href="{% url 'market' %}">{% trans "Browse marketplace" %}</a>
+    </div>
+    <div class="row" style="margin-top:24px">
+      <span class="pill">Bengali</span><span class="pill">Hindi</span><span class="pill">English</span>
+      <span class="pill line">Dyslexia UI</span><span class="pill line">3-2-1 &amp; 2-7-30</span>
+    </div>
+  </div>
+  <div class="hero-card">
+    <p class="eyebrow">04 · Read aloud</p>
+    <div class="reader-line">
+      Plants make their own food by <span class="mark-purple">pho-to-syn-the-sis</span> using <span class="mark-green">sunlight</span>.
+    </div>
+    <p class="small muted" style="margin-top:18px">green = aligned &nbsp; red = needs practice &nbsp; purple = now reading</p>
+    <div class="notice" style="margin-top:18px"><strong>Kathaa says:</strong> “Almost! Listen: pho-to-syn-the-sis. Now you try, slowly.”</div>
+  </div>
+</section>
+
+<section class="stack">
+  <div>
+    <p class="eyebrow">{% trans "The problem" %}</p>
+    <h2>{% trans "Three broken loops in one classroom" %}</h2>
+  </div>
+  <div class="grid grid-3">
+    <div class="card"><h3>{% trans "No 1-on-1 reading coach" %}</h3><p class="muted">Underprivileged and dyslexic students lack a personal reading coach, especially in Bengali and Hindi.</p></div>
+    <div class="card"><h3>{% trans "Generic AI auto-corrects" %}</h3><p class="muted">Voice assistants politely fix pronunciation instead of training it, and forget the student by the next day.</p></div>
+    <div class="card"><h3>{% trans "Tutors fear AI" %}</h3><p class="muted">Local tutors fear edtech will erase their income. Kathaa keeps 80% of every sale with the tutor.</p></div>
+  </div>
+</section>
+
+<section class="stack" style="margin-top:64px">
+  <div>
+    <p class="eyebrow">{% trans "The 12-state AI classroom" %}</p>
+    <h2>{% trans "From upload to mastery, in one sitting" %}</h2>
+    <p class="muted">All twelve states are free. Upload any chapter as a PDF or photo and the classroom runs itself.</p>
+  </div>
+  <div class="grid grid-4">
+    <div class="card card-flat"><span class="pill">Setup</span><h3 style="margin-top:12px">01–03</h3><p class="muted">OCR, study-time estimate and a spoken greeting in your language.</p></div>
+    <div class="card card-flat"><span class="pill">Active study</span><h3 style="margin-top:12px">04–06</h3><p class="muted">Read aloud with karaoke, gentle correction and everyday analogies.</p></div>
+    <div class="card card-flat"><span class="pill">Practice</span><h3 style="margin-top:12px">07–09</h3><p class="muted">Oral quiz, 0–10 rubric and homework aimed at the words you missed.</p></div>
+    <div class="card card-flat"><span class="pill">Revise &amp; test</span><h3 style="margin-top:12px">10–12</h3><p class="muted">Recap mistakes, photo-grade handwriting and pass 70% to finish.</p></div>
+  </div>
+</section>
+
+<section class="grid grid-2" style="margin-top:64px">
+  <div class="card card-accent"><p class="eyebrow">Innovation 1</p><h2>{% trans "Dyslexia-friendly reading UI" %}</h2><p class="muted">Warm cream tint, OpenDyslexic-style type, syllable splitting and live karaoke highlighting.</p></div>
+  <div class="card card-success"><p class="eyebrow">Innovation 2</p><h2>{% trans "Learning science, hard-coded" %}</h2><p class="muted">3× aloud → text blurs → 2× blind explain → 1× summary. Then Day 2, Day 7 and Day 30.</p></div>
+</section>
+
+<section class="grid grid-3" style="margin-top:64px">
+  <div class="card"><h3>Students · Learn free</h3><p class="muted">All 12 AI states are free. Pay only to unlock tutor notes.</p></div>
+  <div class="card"><h3>Tutors · Create once, earn forever</h3><p class="muted">Upload notes, set a price, keep 80% royalty on every sale.</p></div>
+  <div class="card"><h3>Schools &amp; NGOs · Sponsor access</h3><p class="muted">Fund tutor content for students and see where they struggle.</p></div>
+</section>
+
+<p class="small muted" style="margin-top:56px;text-align:center">Kathaa AI · where every mistake becomes a lesson, and every teacher becomes a publisher.</p>
+{% endblock %}

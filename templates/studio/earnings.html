@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load kathaa_tags %}
+
+{% block title %}Kathaa Studio · Earnings{% endblock %}
+{% block content %}
+<div class="spread row"><div><p class="eyebrow">EARNINGS &amp; PAYOUTS</p><h1>80% of every sale is yours</h1></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><button class="btn-primary" type="submit">Withdraw ₹{{ earnings.tutor_share }}</button></form>
+</div>
+
+<div class="grid grid-4" style="margin-top:24px">
+  <div class="card"><div class="stat">₹{{ earnings.gross }}</div><p class="stat-label">Gross sales</p><p class="small muted">{{ earnings.sales_count }} chapter sales × ₹149</p></div>
+  <div class="card card-success"><div class="stat">₹{{ earnings.tutor_share }}</div><p class="stat-label">Your 80% royalty</p></div>
+  <div class="card"><div class="stat">₹{{ earnings.platform_share }}</div><p class="stat-label">Platform 20%</p></div>
+  <div class="card"><div class="stat">₹{{ earnings.paid_out }}</div><p class="stat-label">Paid out so far</p></div>
+</div>
+
+<div class="grid grid-2" style="margin-top:26px;align-items:start">
+  <section class="card">
+    <h2>Recent sales</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Course</th><th>Buyer</th><th>Price</th><th>Your 80%</th></tr></thead>
+      <tbody>
+        {% for sale in earnings.recent_sales %}
+          <tr><td>{{ sale.created_at|date:"d M" }}</td><td>{{ sale.course.title|default:"Course" }}</td><td>Student ****{{ sale.user_id|last_digit }}</td><td>₹{{ sale.amount }}</td><td>₹{{ sale.tutor_share }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="muted">No sales yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <aside class="stack">
+    <section class="card">
+      <h3>Payout method</h3>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="save_method">
+        <div class="field"><label>UPI ID</label><input name="upi_id" value="{{ method.upi_id|default:'mrs.sen@upi' }}"></div>
+        <button class="btn-ghost btn-small" type="submit">Save method</button>
+      </form>
+    </section>
+    <section class="card card-flat"><h3>Payout schedule</h3><p class="muted">Royalties continue on every future sale of your courses.</p>
+      {% for payout in payouts %}<div class="row spread small"><span>{{ payout.reference }}</span><span class="pill amber">{{ payout.get_status_display }} · ₹{{ payout.amount }}</span></div>{% endfor %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

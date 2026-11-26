@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Revise · 2-7-30{% endblock %}
+
+{% block content %}
+<p class="eyebrow">10 · SPACED REVISION · 2-7-30</p>
+<h1>Revise before you forget</h1>
+<p class="muted">Active recall plus spaced repetition. We bring a word back just before you would forget it.</p>
+{% if due %}<div class="notice ai" style="margin-top:18px"><strong>{{ due|length }} revision task{{ due|length|pluralize }} due today.</strong> Start with Day 2.</div>{% endif %}
+
+<div class="grid grid-4" style="margin-top:20px">
+  <div class="card card-accent"><span class="pill">Day 2 · today</span><h3 style="margin-top:12px">Micro-quiz</h3><p class="muted small">3 minutes · {{ tasks|length }} words</p></div>
+  <div class="card"><span class="pill line">Day 7</span><h3 style="margin-top:12px">Syllable drill</h3><p class="muted small">Flashcards + syllable practice</p></div>
+  <div class="card"><span class="pill line">Day 30</span><h3 style="margin-top:12px">Mastery test</h3><p class="muted small">Chapter test at 70% pass mark</p></div>
+  <div class="card">
+    <span class="pill line">Exam mode</span><h3 style="margin-top:12px">1-4-7 crunch</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="exam_mode"><button class="btn-small btn-ghost" type="submit">Turn on before exams</button></form>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:26px;align-items:start">
+  <section class="card">
+    <h2>Today's words</h2>
+    {% for task in tasks %}
+      <div class="notice" style="margin-bottom:12px">
+        <div class="spread row"><strong>{{ task.get_kind_display }}</strong><span class="pill {% if task.bucket == '2' %}amber{% else %}line{% endif %}">{{ task.chapter.title }}</span></div>
+        <div class="row" style="margin:10px 0">
+          {% for word in task.items|slice:":6" %}<span class="pill line">{{ word }}</span>{% endfor %}
+        </div>
+        <form method="post" class="row">{% csrf_token %}
+          <input type="hidden" name="task_id" value="{{ task.id }}">
+          <button class="btn-small btn-primary" name="action" value="complete_task">Hear it · Next word</button>
+          <button class="btn-small btn-ghost" name="action" value="complete_task">Mark complete</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="muted">Nothing due. Use the Next Day button to simulate time passing.</p>
+    {% endfor %}
+    <form method="post" style="margin-top:16px">{% csrf_token %}<input type="hidden" name="action" value="next_session"><button class="btn-success" type="submit">Continue to homework check</button></form>
+  </section>
+
+  <section class="card card-flat">
+    <h3>All revision tasks</h3>
+    <div class="stack" style="gap:8px">
+      {% for task in all_tasks %}
+        <div class="row spread small">
+          <span>{{ task.get_kind_display }}</span>
+          <span>{% if task.completed_at %}<span class="pill green">Done</span>{% elif task.is_due %}<span class="pill amber">Due</span>{% else %}<span class="pill line">Day {{ task.due_day_index }}</span>{% endif %}</span>
+        </div>
+      {% empty %}<p class="muted">No tasks scheduled yet.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

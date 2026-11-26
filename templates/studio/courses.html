@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Kathaa Studio · Courses{% endblock %}
+{% block content %}
+<div class="spread row"><div><p class="eyebrow">STUDIO</p><h1>Your courses</h1></div><a class="btn-primary" href="{% url 'studio-course-new' %}">New course</a></div>
+<div class="grid grid-3" style="margin-top:24px">
+  {% for course in courses %}
+    <article class="card"><span class="pill line">{{ course.get_status_display }}</span><h2 style="margin-top:12px">{{ course.title }}</h2><p class="muted">{{ course.chapters.count }} chapters · ₹{{ course.price_per_chapter }} each</p></article>
+  {% empty %}
+    <div class="dashed"><h2>No courses yet</h2><p class="muted">Create your first course from your notes.</p><a class="btn-primary" href="{% url 'studio-course-new' %}">New course</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

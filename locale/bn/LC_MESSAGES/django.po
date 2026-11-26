@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"Language: bn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Welcome to Kathaa"
+msgstr "কাথা-এ স্বাগতম"
+
+msgid "Sign in or create an account to continue."
+msgstr "চালিয়ে যেতে সাইন ইন করুন বা অ্যাকাউন্ট তৈরি করুন।"
+
+msgid "Sign in"
+msgstr "সাইন ইন"
+
+msgid "Create account"
+msgstr "অ্যাকাউন্ট তৈরি করুন"
+
+msgid "Phone or email"
+msgstr "ফোন বা ইমেইল"
+
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+msgid "Continue"
+msgstr "চালিয়ে যান"
+
+msgid "I am a"
+msgstr "আমি"
+
+msgid "Class"
+msgstr "শ্রেণি"
+
+msgid "Voice language"
+msgstr "কণ্ঠের ভাষা"
+
+msgid "A classroom that speaks your child's language."
+msgstr "এমন একটি ক্লাসরুম যা আপনার শিশুর ভাষায় কথা বলে।"
+
+msgid "Home"
+msgstr "হোম"
+
+msgid "Classroom"
+msgstr "ক্লাসরুম"
+
+msgid "Revise"
+msgstr "পুনরাবৃত্তি"
+
+msgid "Marketplace"
+msgstr "বাজার"
+
+msgid "Start free"
+msgstr "বিনামূল্যে শুরু করুন"
+
+msgid "Upload a chapter"
+msgstr "একটি অধ্যায় আপলোড করুন"
+
+msgid "PDF or photo in Bengali, Hindi or English. You can edit the text before reading."
+msgstr "বাংলা, হিন্দি বা ইংরেজিতে PDF বা ছবি। পড়ার আগে পাঠ্য সম্পাদনা করতে পারেন।"
+
+msgid "Every child's personal AI tutor"
+msgstr "প্রতিটি শিশুর নিজস্ব AI শিক্ষক"
+
+msgid "Every mistake"
+msgstr "প্রতিটি ভুল"
+
+msgid "becomes a lesson."
+msgstr "হয়ে ওঠে এক পাঠ।"
+
+msgid "An AI classroom that speaks Bengali, Hindi and English, fixes mispronounced words instead of auto-correcting them, and remembers them for 30 days. Free for every student."
+msgstr "একটি AI ক্লাসরুম যা বাংলা, হিন্দি ও ইংরেজিতে কথা বলে, উচ্চারণের ভুল নিজে ঠিক না করে সেগুলো অনুশীলন করায় এবং ৩০ দিন মনে রাখে। প্রতিটি শিক্ষার্থীর জন্য বিনামূল্যে।"
+
+msgid "Start learning free"
+msgstr "বিনামূল্যে শিখতে শুরু করুন"
+
+msgid "Browse marketplace"
+msgstr "বাজার দেখুন"
+
+msgid "The problem"
+msgstr "সমস্যা"
+
+msgid "Three broken loops in one classroom"
+msgstr "একটি ক্লাসরুমে তিনটি ভাঙা চক্র"
+
+msgid "No 1-on-1 reading coach"
+msgstr "কোনো এক-এক পড়ার কোচ নেই"
+
+msgid "Generic AI auto-corrects"
+msgstr "সাধারণ AI নিজেই ঠিক করে দেয়"
+
+msgid "Tutors fear AI"
+msgstr "শিক্ষকরা AI-কে ভয় পান"
+
+msgid "The 12-state AI classroom"
+msgstr "১২-অবস্থার AI ক্লাসরুম"
+
+msgid "From upload to mastery, in one sitting"
+msgstr "আপলোড থেকে দক্ষতা, একই বৈঠকে"
+
+msgid "Dyslexia-friendly reading UI"
+msgstr "ডিসলেক্সিয়া-বান্ধব পড়ার ইন্টারফেস"
+
+msgid "Learning science, hard-coded"
+msgstr "শিখনের বিজ্ঞান, কোডেই নির্ধারিত"

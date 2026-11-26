@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Kathaa AI · Home{% endblock %}
+
+{% block content %}
+<p class="eyebrow">{% if request.user.class_level %}CLASS {{ request.user.class_level }}{% else %}KATHAA{% endif %} · SCIENCE</p>
+<h1>Namaste, {{ request.user.display_name|default:request.user.username }}</h1>
+<p class="muted">You have {{ due|length }} minute{% if due|length != 1 %}s{% endif %} of revision waiting before today's chapter.</p>
+
+<div class="grid grid-2" style="margin-top:24px;align-items:start">
+  {% if continue_session %}
+    <section class="card card-accent">
+      <div class="spread row"><span class="pill">Continue · {{ continue_session.chapter.title }}</span><span class="pill line">Estimated {{ continue_session.chapter.est_minutes }} min left</span></div>
+      <h2 style="margin-top:16px">{{ continue_session.chapter.title }}</h2>
+      {% include "partials/_stepper.html" with session=continue_session %}
+      <div class="row">
+        <a class="btn-primary" href="{{ continue_session.resume_url }}">Resume reading aloud</a>
+        {% if continue_session.state_number >= 6 %}<a class="btn-ghost" href="{% url 'classroom-explain' session_id=continue_session.id %}">Jump to explanation</a>{% endif %}
+      </div>
+    </section>
+  {% else %}
+    <section class="dashed">
+      <h2>Upload a chapter</h2>
+      <p class="muted">Bring any PDF or photo. The 12-state classroom will set itself up.</p>
+      <a class="btn-primary" href="{% url 'upload' %}">Upload a chapter</a>
+    </section>
+  {% endif %}
+
+  <section class="card">
+    <span class="pill amber">Revision due · Day 2</span>
+    <h2 style="margin-top:14px">Yesterday's mistake words</h2>
+    <div class="row">{% for task in due|slice:":1" %}{% for word in task.items|slice:":3" %}<span class="pill red">{{ word }}</span>{% endfor %}{% empty %}<span class="muted">No revision due right now.</span>{% endfor %}</div>
+    <p class="muted small" style="margin-top:12px">3 minutes · built from your reading and quiz mistakes.</p>
+    <a class="btn-success" href="{% url 'revise' %}">Start Day-2 revision</a>
+  </section>
+</div>
+
+<section class="card" style="margin-top:26px">
+  <div class="spread row"><h2>My chapters</h2><a class="btn-small btn-ghost" href="{% url 'upload' %}">+ Add chapter</a></div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Chapter</th><th>Source</th><th>State</th><th>Progress</th></tr></thead>
+      <tbody>
+        {% for session in sessions %}
+          <tr>
+            <td><strong>{{ session.chapter.title }}</strong><br><span class="small muted">{{ session.chapter.subject }} · Class {{ session.chapter.class_level }}</span></td>
+            <td>{{ session.chapter.get_source_display }}</td>
+            <td><span class="pill {% if session.state_number >= 12 %}green{% endif %}">{{ session.get_state_display }}</span></td>
+            <td style="min-width:130px"><div class="progress {% if session.state_number >= 12 %}success{% endif %}"><span style="width:{{ session.progress_percent }}%"></span></div><span class="small muted">{{ session.progress_percent }}%</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted">No chapters yet. Upload your first chapter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grid grid-3" style="margin-top:26px">
+  <section class="card">
+    <h3>Memory timeline</h3>
+    <div class="stack" style="gap:10px">
+      <div class="notice ai"><strong>Day 2</strong><span class="muted">Today · {{ mistakes|length }} words</span></div>
+      <div class="notice"><strong>Day 7</strong><span class="muted">Syllable drill + flashcards</span></div>
+      <div class="notice"><strong>Day 30</strong><span class="muted">Chapter mastery test</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h3>Mistake ledger</h3>
+    <div class="stack" style="gap:8px">
+      {% for mistake in mistakes %}<div class="row spread"><span>{{ mistake.word }}</span><span class="pill {% if mistake.slip_count > 2 %}red{% else %}amber{% endif %}">{{ mistake.slip_count }} slips · {{ mistake.get_status_display }}</span></div>{% empty %}<p class="muted">No mistakes logged yet.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="spread row"><h3>Tutor notes</h3><a class="small" href="{% url 'market' %}">See all</a></div>
+    <div class="stack" style="gap:10px">
+      {% for course in notes %}<div class="notice"><strong>{{ course.title }}</strong><br><span class="muted small">₹{{ course.price_per_chapter }} · by {{ course.tutor.get_full_name|default:course.tutor.username }}</span></div>{% empty %}<p class="muted">No tutor notes yet.</p>{% endfor %}
+      <p class="small muted">You can always keep studying free with your own upload.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

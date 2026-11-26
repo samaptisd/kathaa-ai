@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Marketplace · Kathaa AI{% endblock %}
+
+{% block content %}
+<div class="spread row">
+  <div><p class="eyebrow">TUTOR MARKETPLACE</p><h1>Learn from local tutors, inside your own classroom</h1><p class="muted">Every course opens in the same free 12-state loop. Pay per chapter or for a full course.</p></div>
+  <a class="btn-dark" href="/auth/?mode=signup">Open Creator Studio</a>
+</div>
+
+<form method="get" class="card" style="margin:24px 0">
+  <div class="grid grid-4">
+    <div class="field"><label>Search</label><input name="q" value="{{ filters.q }}" placeholder="Course or tutor"></div>
+    <div class="field"><label>Class</label><select name="class_level"><option value="">All</option>{% for level in "45678" %}<option value="{{ level }}" {% if filters.class_level == level %}selected{% endif %}>Class {{ level }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Subject</label><select name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject }}" {% if filters.subject == subject %}selected{% endif %}>{{ subject }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Language</label><select name="language"><option value="">All</option><option value="bn" {% if filters.language == 'bn' %}selected{% endif %}>Bengali</option><option value="hi" {% if filters.language == 'hi' %}selected{% endif %}>Hindi</option><option value="en" {% if filters.language == 'en' %}selected{% endif %}>English</option></select></div>
+  </div>
+  <button class="btn-primary btn-small" type="submit">Apply filters</button>
+</form>
+
+<div class="grid grid-3">
+  {% for course in courses %}
+    <article class="card">
+      <span class="pill">{{ course.subject }} · Class {{ course.class_level }}</span>
+      <h2 style="margin-top:14px">{{ course.title }}</h2>
+      <p class="muted">{{ course.description|truncatechars:120 }}</p>
+      <div class="row"><span class="pill line">{{ course.chapters.count }} chapters</span><span class="pill green">₹{{ course.price_per_chapter }} / chapter</span></div>
+      <p class="small muted" style="margin-top:14px">by {{ course.tutor.get_full_name|default:course.tutor.username }} · {{ course.languages|join:", " }}</p>
+      <a class="btn-primary" href="{% url 'market-course' course_id=course.id %}">View course</a>
+    </article>
+  {% empty %}
+    <div class="dashed"><h2>No courses found</h2><p class="muted">Try different filters, or upload your own chapter for free.</p><a class="btn-primary" href="{% url 'upload' %}">Upload a chapter</a></div>
+  {% endfor %}
+</div>
+
+<section class="notice ai" style="margin-top:32px"><strong>For tutors</strong><p class="muted">Have notes of your own? Turn them into a 12-state course and keep 80% of every sale.</p><a class="btn-dark btn-small" href="{% url 'studio-course-new' %}">Open Creator Studio</a></section>
+{% endblock %}

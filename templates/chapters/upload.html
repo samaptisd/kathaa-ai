@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Kathaa AI · New chapter{% endblock %}
+
+{% block content %}
+<p class="eyebrow">{% if step == 'setup' %}NEW CHAPTER · SETUP{% else %}01 UPLOAD{% endif %}</p>
+<h1>{% if step == 'setup' %}Bring your chapter, we'll set up the class{% else %}{% trans "Upload a chapter" %}{% endif %}</h1>
+<p class="muted">{% trans "PDF or photo in Bengali, Hindi or English. You can edit the text before reading." %}</p>
+
+{% if step == 'setup' %}
+  {% include "partials/_stepper.html" with session=session %}
+  <div class="grid grid-3" style="align-items:start">
+    <section class="card card-accent">
+      <div class="spread row"><span class="pill green">01 · Ingestion</span><span class="small muted">{{ chapter.page_files.0.name|default:"Uploaded" }}</span></div>
+      <h3 style="margin-top:14px">Extracted text</h3>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="chapter_id" value="{{ chapter.id }}">
+        <input type="hidden" name="save_text" value="1">
+        <textarea name="extracted_text" rows="12" aria-label="Extracted chapter text">{{ chapter.extracted_text }}</textarea>
+        <button class="btn-small btn-ghost" type="submit" style="margin-top:10px">Save edited text</button>
+      </form>
+      <div class="notice" style="margin-top:16px">
+        <strong>Detected structure</strong>
+        <p class="small muted">{% for heading in structure.headings %}{{ heading }} · {% endfor %}{{ structure.paragraphs|length }} paragraphs · {{ structure.diagram_captions|length }} diagram caption</p>
+        <div class="row">{% for term in structure.key_terms %}<span class="pill line">{{ term }}</span>{% endfor %}</div>
+      </div>
+    </section>
+
+    <section class="card card-success">
+      <span class="pill green">02 · Study time estimator</span>
+      <div class="stat" style="margin-top:14px">{{ chapter.est_minutes }}</div>
+      <p class="stat-label">minutes total</p>
+      <div class="stack" style="gap:8px">
+        <div class="spread"><span>Reading aloud</span><strong>{{ study.reading }} min</strong></div>
+        <div class="spread"><span>Explain + quiz</span><strong>{{ study.explain|add:study.quiz }} min</strong></div>
+        <div class="spread"><span>Practice</span><strong>{{ study.practice }} min</strong></div>
+      </div>
+      <p class="small muted" style="margin-top:14px">Based on word count ÷ reading speed for Class {{ chapter.class_level }}, plus concept complexity.</p>
+    </section>
+
+    <section class="card">
+      <span class="pill">03 · Greet · Voice preview</span>
+      <blockquote style="margin:18px 0;font-size:18px">“{{ greeting.text }}”</blockquote>
+      <p class="small muted">Spoken in {{ chapter.get_language_display }} · voice {{ greeting.voice }}</p>
+      <button class="btn-ghost" type="button" data-speak="{{ greeting.text }}">Play greeting</button>
+      <form method="post" style="margin-top:22px">
+        {% csrf_token %}
+        <input type="hidden" name="chapter_id" value="{{ chapter.id }}">
+        <input type="hidden" name="start_session" value="1">
+        <button class="btn-primary" type="submit">Start the class</button>
+      </form>
+    </section>
+  </div>
+{% else %}
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="grid grid-2" style="align-items:start">
+    {% csrf_token %}
+    <section>
+      <div class="dashed">
+        <h3>Drop another PDF or photo here</h3>
+        <p class="muted">Max {{ max_upload_mb }} MB · PDF, PNG, JPG or WebP</p>
+        <input type="file" name="chapter_file" accept=".pdf,.png,.jpg,.jpeg,.webp" required aria-label="Chapter file">
+      </div>
+      <div class="grid grid-2" style="margin-top:16px">
+        <div class="field"><label>Title (optional)</label><input name="title" placeholder="How Plants Make Food"></div>
+        <div class="field"><label>Class</label><select name="class_level"><option value="4">Class 4</option><option value="5" selected>Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option></select></div>
+        <div class="field"><label>Subject</label><select name="subject"><option>Science</option><option>Maths</option><option>Geography</option><option>English</option></select></div>
+        <div class="field"><label>Voice language</label><select name="language"><option value="bn">Bengali</option><option value="hi">Hindi</option><option value="en" selected>English</option></select></div>
+      </div>
+      <button class="btn-primary" type="submit">Upload and analyze</button>
+    </section>
+    <aside class="card">
+      <h3>What happens next</h3>
+      <div class="stack" style="gap:10px">
+        <div class="notice"><strong>01 · OCR</strong><p class="small muted">Clean text, headings, paragraphs and key terms.</p></div>
+        <div class="notice"><strong>02 · Estimate</strong><p class="small muted">Reading, explain, quiz and practice minutes.</p></div>
+        <div class="notice"><strong>03 · Greet</strong><p class="small muted">A spoken welcome in your voice language.</p></div>
+      </div>
+    </aside>
+  </form>
+{% endif %}
+{% endblock %}

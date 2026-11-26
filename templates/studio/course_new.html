@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Kathaa Studio · New course{% endblock %}
+{% block content %}
+<p class="eyebrow">NEW COURSE</p>
+<h1>Create once, earn on every sale</h1>
+<div class="row" style="margin:18px 0"><span class="pill">1 Upload notes</span><span class="pill">2 Details &amp; price</span><span class="pill">3 AI digitizes</span><span class="pill">4 Publish</span></div>
+
+<form method="post" enctype="multipart/form-data" class="grid grid-2" style="align-items:start">
+  {% csrf_token %}
+  <section class="stack">
+    <div class="card">
+      <h2>Course details</h2>
+      <div class="field"><label>Title</label><input name="title" required placeholder="Class 5 Science"></div>
+      <div class="grid grid-2">
+        <div class="field"><label>Class</label><select name="class_level"><option value="4">Class 4</option><option value="5" selected>Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option></select></div>
+        <div class="field"><label>Subject</label><select name="subject"><option>Science</option><option>Maths</option><option>Geography</option><option>English</option></select></div>
+      </div>
+      <div class="field"><label>Languages</label><select name="language"><option value="bn">Bengali</option><option value="hi">Hindi</option><option value="en">English</option></select></div>
+      <div class="field"><label>Description</label><textarea name="description"></textarea></div>
+    </div>
+    <div class="card">
+      <h2>Pricing</h2>
+      <div class="grid grid-2">
+        <div class="field"><label>Price per chapter (₹)</label><input type="number" name="price_per_chapter" value="149" min="0"></div>
+        <div class="field"><label>Full-course price (₹)</label><input type="number" name="full_course_price" value="999" min="0"></div>
+      </div>
+      <div class="notice ai">You earn on each ₹149 sale: <strong>₹119.20</strong><br><span class="small muted">80% royalty · platform keeps 20%</span></div>
+    </div>
+  </section>
+
+  <aside class="stack">
+    <div class="card">
+      <div class="dashed"><h3>Upload notes</h3><p class="muted">Drop PDF or photos of your notes here</p><input type="file" name="notes" multiple accept=".pdf,.png,.jpg,.jpeg,.webp"></div>
+      <div class="notice" style="margin-top:14px"><strong>3 · AI digitization</strong><p class="small muted">Kathaa turns notes into the 12-state classroom: read-aloud, quiz, homework and tests.</p></div>
+    </div>
+    <div class="row"><button class="btn-primary" name="publish" value="1" type="submit">Publish course</button><button class="btn-ghost" type="submit">Save draft</button></div>
+  </aside>
+</form>
+{% endblock %}

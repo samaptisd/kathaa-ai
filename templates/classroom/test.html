@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Chapter test · {{ session.chapter.title }}{% endblock %}
+
+{% block content %}
+<div class="spread row">
+  <div><p class="eyebrow">12 · CHAPTER MASTERY TEST</p><h1>{{ session.chapter.title }}</h1></div>
+  <span class="pill line">Timer 08:42</span>
+</div>
+{% include "partials/_stepper.html" with session=session %}
+
+{% if result %}
+  <section class="card card-success">
+    <span class="pill {% if result.passed %}green{% else %}red{% endif %}">{% if result.passed %}Chapter passed{% else %}Keep practising{% endif %}</span>
+    <h2 style="margin-top:14px">{{ result.score_percent }}%</h2>
+    <p class="muted">Pass mark {{ result.pass_mark }}% to complete the chapter. No tutor supervision required.</p>
+    {% if session.state_number == 13 %}
+      <div class="notice ai" style="margin-top:16px">
+        <strong>13 · Final exam unlocked</strong>
+        <p class="muted">You've passed {{ passed_count }} of {{ total_count }} chapter tests. {% if final_exam %}Start the final exam when you are ready.{% else %}Pass the last one to unlock the final exam.{% endif %}</p>
+      </div>
+    {% endif %}
+    <div class="row" style="margin-top:18px"><a class="btn-primary" href="{% url 'home' %}">Back to home</a><a class="btn-ghost" href="{% url 'revise' %}">Review mistakes</a></div>
+  </section>
+  <section class="card" style="margin-top:20px">
+    <h3>Chapter progress</h3>
+    <div class="row">
+      {% for item in chapter_results %}<span class="pill {% if item.passed %}green{% else %}red{% endif %}">Ch {{ item.chapter_id }} · {{ item.score_percent }}%</span>{% endfor %}
+      <span class="pill {% if all_passed %}green{% else %}line{% endif %}">13 Final exam {% if all_passed %}unlocked{% else %}locked{% endif %}</span>
+    </div>
+  </section>
+{% elif question %}
+  <div class="grid grid-2" style="align-items:start">
+    <section class="card">
+      <div class="spread row"><span class="pill">Question {{ current|add:1 }} of {{ test.questions|length }}</span><span class="pill line">70% pass mark</span></div>
+      <h2 style="margin-top:18px">{{ question.prompt }}</h2>
+      <form method="post" class="option-grid">{% csrf_token %}
+        <input type="hidden" name="action" value="answer">
+        <input type="hidden" name="index" value="{{ current }}">
+        {% for option in question.options %}
+          <button class="option-card" type="submit" name="answer" value="{{ forloop.counter0 }}"><strong>{{ forloop.counter|stringformat:"s" }}</strong><span>{{ option }}</span></button>
+        {% endfor %}
+      </form>
+      <form method="post" style="margin-top:16px">{% csrf_token %}<input type="hidden" name="action" value="finish"><button class="btn-success" type="submit">Finish test</button></form>
+    </section>
+    <aside class="card">
+      <h3>How this works</h3>
+      <p class="muted">Answer 10 questions. You need 70% to complete the chapter. All chapters passed unlocks the final exam.</p>
+      <div class="notice"><strong>Pass mark</strong><p class="small muted">70%</p></div>
+    </aside>
+  </div>
+{% else %}
+  <div class="dashed"><h2>Test not ready</h2><p class="muted">Finish the earlier classroom states first.</p><a class="btn-primary" href="{{ session.resume_url }}">Resume class</a></div>
+{% endif %}
+{% endblock %}

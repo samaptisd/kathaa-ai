@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Welcome to Kathaa · Sign in{% endblock %}
+{% block page_class %}page-wide{% endblock %}
+
+{% block content %}
+<div class="grid grid-2" style="align-items:start">
+  <section class="card">
+    <p class="eyebrow">Kathaa AI</p>
+    <h1>{% trans "Welcome to Kathaa" %}</h1>
+    <p class="muted">{% trans "Sign in or create an account to continue." %}</p>
+    <div class="row" style="margin:18px 0">
+      <a class="pill {% if mode == 'signin' %}{% else %}line{% endif %}" href="{% url 'auth' %}">{% trans "Sign in" %}</a>
+      <a class="pill {% if mode == 'signup' %}{% else %}line{% endif %}" href="/auth/?mode=signup">{% trans "Create account" %}</a>
+    </div>
+
+    {% if mode == 'signin' %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="mode" value="signin">
+        <div class="field"><label for="id_username">{% trans "Phone or email" %}</label>{{ login_form.username }}</div>
+        <div class="field"><label for="id_password">{% trans "Password" %}</label>{{ login_form.password }}</div>
+        {% if login_form.non_field_errors %}<div class="notice error">{{ login_form.non_field_errors }}</div>{% endif %}
+        <button class="btn-primary" type="submit">{% trans "Continue" %}</button>
+      </form>
+    {% else %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="mode" value="signup">
+        <div class="field"><label>{% trans "I am a" %}</label>{{ form.role }}</div>
+        <div class="field"><label>{% trans "Phone or email" %}</label>{{ form.identifier }}</div>
+        <div class="grid grid-2">
+          <div class="field"><label>{% trans "Password" %}</label>{{ form.password }}</div>
+          <div class="field"><label>{% trans "Class" %}</label>{{ form.class_level }}</div>
+        </div>
+        <div class="field"><label>{% trans "Voice language" %}</label>{{ form.voice_language }}</div>
+        {% if form.errors %}<div class="notice error">{{ form.errors }}</div>{% endif %}
+        <button class="btn-primary" type="submit">{% trans "Continue" %}</button>
+      </form>
+    {% endif %}
+    <p class="small muted" style="margin-top:16px">By continuing you agree to the Terms and Privacy Policy. Student accounts are always free.</p>
+  </section>
+
+  <aside class="stack">
+    <div class="notice ai"><strong>{% trans "A classroom that speaks your child's language." %}</strong><p class="muted" style="margin-top:8px">Read aloud in Bengali, Hindi or English. Mistakes are fixed, remembered and revisited, never just auto-corrected.</p></div>
+    <div class="card card-flat"><span class="pill green">12 AI states free</span><span class="pill line" style="margin-left:8px">Dyslexia UI</span><p class="muted" style="margin-top:14px">Tutors keep <strong>80% royalty</strong> on every course sale.</p></div>
+  </aside>
+</div>
+{% endblock %}

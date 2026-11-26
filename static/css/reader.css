@@ -1,0 +1,26 @@
+.reader {
+  font-family: var(--reader-font, "Lexend", "Segoe UI", sans-serif);
+  font-size: var(--reader-size, 30px);
+  line-height: 2.1;
+  letter-spacing: var(--reader-spacing, normal);
+  word-spacing: var(--reader-word-spacing, normal);
+  background: var(--reader-cream);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 28px 30px;
+}
+.reader .word { border-radius: 8px; padding: 1px 3px; transition: background 160ms ease, color 160ms ease; }
+.reader .word.aligned { color: var(--success); background: var(--success-tint); }
+.reader .word.mispronounced { color: var(--error); background: var(--error-tint); border-bottom: 2px solid var(--error); }
+.reader .word.current { color: var(--primary-dark); background: var(--primary-tint); outline: 2px solid var(--primary); }
+.reader.blurred .word:not(.current) { filter: blur(7px); user-select: none; }
+.reader .syllable { color: var(--primary-dark); font-weight: 800; }
+.karaoke-off .word.current { outline: none; background: transparent; }
+
+.correction-card { border-left: 4px solid var(--primary); }
+.pulse { animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+@media (max-width: 700px) {
+  .reader { font-size: 24px; padding: 20px; line-height: 1.9; }
+}

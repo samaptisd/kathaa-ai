@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}3-2-1 Recall lock · {{ session.chapter.title }}{% endblock %}
+
+{% block content %}
+<p class="eyebrow">3-2-1 ACTIVE RECALL LOCK</p>
+<h1>{% if progress.phase == 'read' %}Read it aloud 3 times{% elif progress.phase == 'blur' %}Now say it without looking{% elif progress.phase == 'explain' %}Explain in your own words{% else %}One-line memory summary{% endif %}</h1>
+<p class="muted">The text is blurred on purpose. Explaining from memory is what makes it stick.</p>
+{% include "partials/_stepper.html" with session=session %}
+
+<div class="row" style="margin-bottom:20px">
+  <span class="pill {% if progress.read_count >= 3 %}green{% else %}amber{% endif %}">3× Aloud read · {{ progress.read_count }}/3 {% if progress.read_count >= 3 %}Done{% else %}Locked{% endif %}</span>
+  <span class="pill {% if progress.blind_count >= 2 %}green{% else %}amber{% endif %}">2× Blind explain · {{ progress.blind_count }}/2</span>
+  <span class="pill {% if progress.summary_passed %}green{% else %}amber{% endif %}">1× Memory summary {% if progress.summary_passed %}Done{% else %}Locked{% endif %}</span>
+</div>
+
+<div class="grid grid-2" style="align-items:start">
+  <section
+    class="reader {% if progress.phase != 'read' %}blurred{% endif %} {% if not kathaa_settings.karaoke %}karaoke-off{% endif %}"
+    aria-label="Chapter text"
+  >
+    {{ session.chapter.extracted_text }}
+  </section>
+
+  <aside class="stack">
+    {% if feedback %}<div class="notice {% if 'Recall checked' in feedback %}ai{% else %}error{% endif %}">{{ feedback }}</div>{% endif %}
+    <section class="card">
+      <h3>Kathaa checks for</h3>
+      <div class="stack" style="gap:8px">
+        {% for idea in ideas %}<div class="notice"><strong>Idea</strong> · {{ idea }}</div>{% endfor %}
+        {% for term in session.chapter.structure_json.key_terms %}<div class="notice"><strong>Word</strong> · {{ term }}</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="card card-accent">
+      {% if progress.phase == 'read' %}
+        <h3>Round {{ progress.read_count|add:1 }} of 3</h3>
+        <p class="muted">Read the highlighted text aloud. Tap when done.</p>
+        <form method="post">{% csrf_token %}<button class="btn-primary" name="action" value="read_done">I read it aloud</button></form>
+      {% elif progress.phase == 'blur' %}
+        <h3>Text auto-blurs</h3>
+        <p class="muted">No peeking. Get ready to explain from memory.</p>
+        <form method="post">{% csrf_token %}<button class="btn-primary" name="action" value="ack_blur">Start blind explain</button></form>
+      {% elif progress.phase == 'explain' %}
+        <h3>Round {{ progress.blind_count|add:1 }} of 2</h3>
+        <p class="muted">Tap and speak for about 30 seconds, in Bengali, Hindi or English.</p>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action" value="explain_done">
+          <div class="field"><textarea name="transcript" placeholder="In my own words, a leaf uses sunlight..."></textarea></div>
+          <button class="btn-success" type="submit">Check my recall</button>
+        </form>
+      {% else %}
+        <h3>Final step · 1× summary</h3>
+        <p class="muted">One line. No peeking, screen locked.</p>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action" value="summary_done">
+          <div class="field"><input name="transcript" placeholder="Photosynthesis is..."></div>
+          <button class="btn-success" type="submit">Verify my summary</button>
+        </form>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

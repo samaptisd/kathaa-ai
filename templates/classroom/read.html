@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ session.chapter.title }} · Read aloud{% endblock %}
+{% block page_class %}page-wide{% endblock %}
+
+{% block content %}
+<div class="spread row">
+  <div>
+    <p class="eyebrow">04 · ACTIVE ORAL READING</p>
+    <h1>{{ session.chapter.title }}</h1>
+    <p class="muted">{% if session.state_number == 4 %}{{ session.chapter.est_minutes }} min left{% else %}Correction mode · mistakes go to your ledger{% endif %}</p>
+  </div>
+  <form method="post" class="row">{% csrf_token %}<button class="btn-ghost btn-small" name="action" value="save_exit">Save and exit</button></form>
+</div>
+{% include "partials/_stepper.html" with session=session %}
+{{ word_texts|json_script:"reader-words" }}
+
+<div class="grid grid-2" style="grid-template-columns:1.45fr 0.55fr;align-items:start">
+  <section>
+    <div
+      class="reader {% if not kathaa_settings.karaoke %}karaoke-off{% endif %}"
+      data-reader
+      data-session-id="{{ session.id }}"
+      data-language="{{ session.chapter.language }}"
+      data-status="connecting"
+      aria-label="Chapter reading text"
+    >
+      {% for word in words %}
+        <span class="word" data-word-index="{{ word.index }}" title="{{ word.text }}">{% if kathaa_settings.syllables and word.syllables %}{{ word.syllables }}{% else %}{{ word.text }}{% endif %}</span>
+      {% empty %}
+        <span class="muted">No words extracted yet.</span>
+      {% endfor %}
+    </div>
+    <p class="small muted" style="margin-top:10px">green = aligned &nbsp; red = mispronounced &nbsp; purple = now reading</p>
+    <div class="card" style="margin-top:16px">
+      <h3>Reading view</h3>
+      <div class="row">
+        <button class="btn-primary" type="button" data-listen>Listening… start mic</button>
+        <button class="btn-ghost" type="button" data-stop-listen>Pause</button>
+        <button class="btn-ghost" type="button" data-simulate="1">Simulate first read</button>
+        <button class="btn-ghost" type="button" data-speak="{{ session.chapter.extracted_text|truncatechars:180 }}">Hear it again</button>
+      </div>
+      <p class="small muted" style="margin-top:12px">Syllable splitting: <strong>{% if kathaa_settings.syllables %}On{% else %}Off{% endif %}</strong> · Cream tint: <strong>{% if kathaa_settings.cream_tint %}On{% else %}Off{% endif %}</strong> · Text size: {{ kathaa_settings.text_size }}px</p>
+    </div>
+  </section>
+
+  <aside class="stack">
+    {% if session.state_number == 4 %}
+      <section class="card">
+        <h3>This session</h3>
+        <div class="spread"><span>Words read</span><strong data-word-counter>0 / {{ words|length }}</strong></div>
+        <div class="spread"><span>Aligned first try</span><strong data-aligned-counter>{{ attempt.aligned_first_try|default:0 }}</strong></div>
+        <div class="spread"><span>Logged to ledger</span><strong data-ledger-counter>{{ mistakes|length }}</strong></div>
+        <form method="post" style="margin-top:16px">{% csrf_token %}<button class="btn-success" name="action" value="finish_reading">Finish reading</button></form>
+      </section>
+    {% else %}
+      <section class="card correction-card">
+        <span class="pill">05 · Real-time correction</span>
+        <h3 style="margin-top:14px">Kathaa says</h3>
+        <p data-correction-text>{% if mistakes %}"Almost! Listen: {{ mistakes.0.expected }}. Now you try, slowly."{% else %}"Lovely reading. Let's lock it into memory."{% endif %}</p>
+        <div class="row">
+          <button class="btn-ghost btn-small" type="button" data-speak="{% if mistakes %}{{ mistakes.0.expected }}{% else %}Well done{% endif %}">Hear it again</button>
+          {% if mistakes %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="word" value="{{ mistakes.0.expected }}"><button class="btn-primary btn-small" name="action" value="repeat_word">Repeat the word</button></form>
+          {% endif %}
+        </div>
+        <form method="post" style="margin-top:18px">{% csrf_token %}<button class="btn-primary" name="action" value="start_recall">Do the 3-2-1 memory lock</button></form>
+      </section>
+      <section class="card card-flat">
+        <h3>Errors logged</h3>
+        {% for event in mistakes|slice:":5" %}<div class="row spread small"><span>{{ event.expected }}</span><span class="pill red">practice</span></div>{% empty %}<p class="small muted">No mispronunciations yet.</p>{% endfor %}
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

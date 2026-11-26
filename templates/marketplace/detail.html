@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ course.title }} · Kathaa AI{% endblock %}
+
+{% block content %}
+<p class="small"><a href="{% url 'market' %}">← Back to marketplace</a></p>
+<p class="eyebrow" style="margin-top:18px">CLASS {{ course.class_level }} · {{ course.subject|upper }}</p>
+<h1>{{ course.title }}</h1>
+<p class="muted">{{ course.description }}</p>
+
+<div class="grid grid-2" style="margin-top:24px;align-items:start">
+  <section class="card">
+    <h2>Unlock tutor notes</h2>
+    <div class="stack" style="gap:8px;margin-top:16px">
+      {% for chapter in chapters %}
+        <div class="row spread" style="border-bottom:1px solid var(--line);padding:10px 0">
+          <span><strong>{{ chapter.index }} · {{ chapter.title }}</strong></span>
+          {% if chapter.is_preview %}<span class="pill green">Preview free</span>{% else %}<span class="pill line">₹{{ chapter.price }}</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <h3 style="margin-top:22px">About the tutor</h3>
+    <div class="row"><span class="avatar">{{ course.tutor.get_full_name|slice:":2"|upper }}</span><div><strong>{{ course.tutor.get_full_name|default:course.tutor.username }}</strong><p class="small muted">Local tutor · {{ course.tutor.tutor_profile.location|default:"Kolkata" }}</p></div></div>
+  </section>
+
+  <aside class="stack">
+    <div class="card card-accent">
+      <h3>Choose an unlock</h3>
+      <form method="post">
+        {% csrf_token %}
+        <div class="field"><label>Unlock option</label><select name="scope" id="unlock-scope"><option value="chapter">This chapter · ₹{{ course.price_per_chapter }}</option><option value="course">Full course · ₹{{ course.full_course_price }}</option></select></div>
+        <div class="field" id="chapter-select"><label>Chapter</label><select name="chapter_id">{% for chapter in chapters %}<option value="{{ chapter.id }}">{{ chapter.index }} · {{ chapter.title }}</option>{% endfor %}</select></div>
+        <button class="btn-primary" type="submit">Pay with UPI or card</button>
+      </form>
+      <p class="small muted" style="margin-top:14px">You can always keep studying free with your own upload. 80% of this sale goes to the tutor.</p>
+    </div>
+
+    {% if purchase %}
+      <div class="notice ai">
+        <strong>Order {{ order.id }} created</strong>
+        <p class="small muted">Amount ₹{{ purchase.amount }} · tutor gets ₹{{ purchase.tutor_share }}</p>
+        <form method="post" action="{% url 'purchase-success' purchase_id=purchase.id %}">{% csrf_token %}
+          <button class="btn-success btn-small" type="submit">{% if order.mock %}Confirm mock payment{% else %}Pay ₹{{ purchase.amount }}{% endif %}</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <h3>Sponsor access</h3>
+      <p class="muted small">Schools and NGOs can fund chapters for students.</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sponsor"><div class="field"><label>Seats</label><input type="number" name="seats" min="1" value="1"></div><button class="btn-ghost btn-small" type="submit">Sponsor a seat</button></form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

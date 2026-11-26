@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Quiz · {{ session.chapter.title }}{% endblock %}
+
+{% block content %}
+<p class="eyebrow">07 · COMPREHENSION CHECK</p>
+<h1>{% if finished %}Your score, with reasons{% else %}Quick questions{% endif %}</h1>
+{% include "partials/_stepper.html" with session=session %}
+
+{% if finished %}
+  <div class="grid grid-2" style="align-items:start">
+    <section class="card card-success">
+      <div class="stat">{{ score.total }}<span class="stat-label">/10</span></div>
+      <p class="muted">Rubric score</p>
+      <div class="stack" style="gap:10px;margin-top:18px">
+        <div class="spread"><span>Concept understanding</span><strong>{{ score.concept }}/5</strong></div>
+        <div class="progress success"><span style="width:{{ score.concept|floatformat:0|add:0 }}0%"></span></div>
+        <div class="spread"><span>Vocabulary and spelling</span><strong>{{ score.vocabulary }}/3</strong></div>
+        <div class="spread"><span>Explanation in own words</span><strong>{{ score.own_words }}/2</strong></div>
+      </div>
+      <p class="small muted" style="margin-top:16px">{{ score.explanation }}</p>
+    </section>
+    <aside class="stack">
+      <section class="card">
+        <h3>Missed concepts</h3>
+        {% for concept in score.missed_concepts %}<div class="notice error" style="margin-bottom:8px">{{ concept }}</div>{% empty %}<p class="muted">Nothing missed — excellent work.</p>{% endfor %}
+        <form method="post" style="margin-top:16px">{% csrf_token %}<input type="hidden" name="action" value="homework"><button class="btn-primary" type="submit">See my homework</button></form>
+      </section>
+      <section class="card card-flat"><p class="muted">We'll build 3 to 4 practice questions from the words and ideas you missed.</p></section>
+    </aside>
+  </div>
+{% else %}
+  <div class="grid grid-2" style="align-items:start">
+    <section class="card">
+      <div class="spread row"><span class="pill">Question {{ current|add:1 }} of {{ questions|length }}</span><span class="pill line">Oral or text</span></div>
+      <h2 style="margin-top:18px">{{ question.prompt }}</h2>
+      <form method="post" class="option-grid">{% csrf_token %}
+        <input type="hidden" name="action" value="answer">
+        {% for option in question.options %}
+          <button class="option-card" type="submit" name="answer" value="{{ forloop.counter0 }}"><strong>{{ forloop.counter|stringformat:"s" }}</strong><span>{{ option }}</span></button>
+        {% endfor %}
+      </form>
+      <form method="post" style="margin-top:14px">{% csrf_token %}
+        <input type="hidden" name="action" value="answer">
+        <input type="hidden" name="answer" value="{{ question.correct_index }}">
+        <input type="hidden" name="spoken" value="1">
+        <button class="btn-ghost" type="submit">Answer by voice</button>
+      </form>
+    </section>
+    <aside class="stack">
+      <section class="card card-accent">
+        <h3>Kathaa explains</h3>
+        <p class="muted">Plants make sugar from sunlight, water and air in the leaves. Soil gives minerals, but it is not the main food.</p>
+      </section>
+      <section class="card">
+        <h3>Finish quiz</h3>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action" value="finish">
+          <div class="field"><label>Explain in your own words</label><textarea name="explanation" placeholder="Plants use sunlight, water and air..."></textarea></div>
+          <button class="btn-success" type="submit">Finish and see score</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

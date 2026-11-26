@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Kathaa Studio · Dashboard{% endblock %}
+
+{% block content %}
+<p class="eyebrow">TUTOR CREATOR STUDIO</p>
+<h1>See exactly where your students struggle</h1>
+
+<div class="grid grid-3" style="margin-top:24px">
+  <div class="card"><div class="stat">{{ students }}</div><p class="stat-label">Students enrolled</p></div>
+  <div class="card"><div class="stat">{{ avg_reads }}</div><p class="stat-label">Avg. reads per word</p></div>
+  <div class="card card-success"><div class="stat">₹{{ earnings.tutor_share }}</div><p class="stat-label">Your earnings · 80% royalty</p><p class="small muted">of ₹{{ earnings.gross }} in sales · live payouts</p></div>
+</div>
+
+<section class="card" style="margin-top:26px">
+  <div class="spread row"><h2>Student struggle heatmap</h2><span class="small muted">word level, across {{ students }} students</span></div>
+  <p class="small muted">smooth = under 40% · shaky = 40–70% · struggling = over 70%</p>
+  {% if chapter %}
+    <div class="heatmap" style="margin-top:16px">
+      {% for stat in heatmap %}
+        <span class="heat {{ stat.colour }}" title="{{ stat.word }}: {{ stat.slip_rate }}%">{{ stat.word }} {{ stat.slip_rate }}%</span>
+      {% empty %}<span class="muted">Upload a chapter to see the heatmap.</span>{% endfor %}
+    </div>
+    <form method="post" style="margin-top:16px">{% csrf_token %}<input type="hidden" name="chapter_id" value="{{ chapter.id }}"><button class="btn-small btn-primary" name="action" value="run_ai_action">Run AI action</button></form>
+  {% else %}<p class="muted">No chapter yet.</p>{% endif %}
+</section>
+
+{% for notification in notifications %}
+  <section class="notice ai" style="margin-top:20px">
+    <strong>{{ notification.title }}</strong>
+    <p>{{ notification.message }}</p>
+  </section>
+{% empty %}
+  <section class="notice ai" style="margin-top:20px">
+    <strong>AI action taken</strong>
+    <p>Auto-assigned extra 3-2-1 syllable drills and Day-2 flashcards for “photosynthesis” and “chlorophyll” to 23 students. Tutor notified in Bengali.</p>
+  </section>
+{% endfor %}
+
+<div class="grid grid-2" style="margin-top:26px">
+  <section class="card">
+    <h3>Improve your course</h3>
+    <p class="muted">“photosynthesis” is the hardest word. Add a syllable video or a simpler example to chapter 1.</p>
+    {% if chapter %}<a class="btn-primary btn-small" href="{% url 'studio-course-new' %}">Edit chapter 1</a>{% endif %}
+  </section>
+  <section class="card">
+    <h3>Students</h3>
+    <div class="stack" style="gap:8px">
+      <div class="row spread small"><span>Riya D. · Ch 1</span><span class="pill red">photosynthesis</span></div>
+      <div class="row spread small"><span>Arjun M. · Ch 1</span><span class="pill amber">chlorophyll</span></div>
+      <div class="row spread small"><span>Sana K. · Ch 2</span><span class="pill green">none</span></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

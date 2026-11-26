@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Homework · {{ session.chapter.title }}{% endblock %}
+
+{% block content %}
+<p class="eyebrow">{% if session.state_number == 9 %}09 · TARGETED HOMEWORK{% else %}11 · HANDWRITING GRADER{% endif %}</p>
+<h1>{% if session.state_number == 9 %}Practice the words you missed{% else %}Kathaa graded your homework{% endif %}</h1>
+<p class="muted">Today's homework · {{ homework.questions|length }} questions · built from steps 05 and 08</p>
+{% include "partials/_stepper.html" with session=session %}
+
+<div class="grid grid-2" style="align-items:start">
+  <section class="card">
+    <h2>Today's homework</h2>
+    <div class="stack" style="gap:10px">
+      {% for question in homework.questions %}
+        <div class="notice"><strong>{{ forloop.counter }}. {{ question.prompt }}</strong><p class="small muted" style="margin:6px 0 0">Targets {{ question.target }}</p></div>
+      {% endfor %}
+    </div>
+    {% if submission %}
+      <a class="btn-success" href="{% url 'revise' %}" style="margin-top:18px">See revision plan</a>
+    {% endif %}
+  </section>
+
+  <aside class="stack">
+    {% if session.state_number == 9 %}
+      <section class="card card-success">
+        <h3>Photo your answers · Vision AI</h3>
+        <p class="muted">Snap a photo of your handwritten notebook page and Kathaa will read every step.</p>
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}
+          <input type="hidden" name="action" value="submit_hw">
+          <div class="dashed"><input type="file" name="homework_image" accept="image/*" aria-label="Homework image"></div>
+          <div class="row" style="margin-top:14px"><button class="btn-primary" type="submit">Upload image</button></div>
+        </form>
+        <form method="post" style="margin-top:14px">{% csrf_token %}<input type="hidden" name="action" value="to_revision"><button class="btn-ghost" type="submit">Next session</button></form>
+      </section>
+    {% else %}
+      <section class="card">
+        <h3>Graded sample · Step-by-step</h3>
+        {% for step in submission.graded_json.steps %}
+          <div class="row spread" style="border-bottom:1px solid var(--line);padding:10px 0">
+            <span>{{ step.label }}</span>
+            <span class="pill {% if step.mark == 'correct' %}green{% elif step.mark == 'partial' %}amber{% else %}red{% endif %}">{{ step.note }}</span>
+          </div>
+        {% endfor %}
+        <p class="small muted" style="margin-top:12px">{{ submission.spoken_feedback }}</p>
+        <p class="small muted">Errors are added to the ledger for Day-2 revision.</p>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

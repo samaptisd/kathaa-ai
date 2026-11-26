@@ -1,0 +1,10 @@
+{% load i18n %}
+{% with current=session.state_number %}
+<div class="stepper" aria-label="Classroom progress">
+  {% for number, label in steps %}
+    <span class="step-chip {% if number < current %}done{% elif number == current %}current{% endif %}">
+      {{ number|stringformat:"02d" }} · {{ label }}
+    </span>
+  {% endfor %}
+</div>
+{% endwith %}

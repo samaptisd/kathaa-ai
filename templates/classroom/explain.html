@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Explain · {{ session.chapter.title }}{% endblock %}
+
+{% block content %}
+<div class="spread row">
+  <div><p class="eyebrow">06 · EASY CONCEPT BREAKDOWN</p><h1>{{ explanation.title|default:"What is photosynthesis?" }}</h1></div>
+  <span class="pill green">Reading complete · {{ mistakes|length }} words to revisit</span>
+</div>
+{% include "partials/_stepper.html" with session=session %}
+
+<div class="grid grid-2" style="align-items:start">
+  <section class="card card-accent">
+    <h2>Think of the kitchen at home</h2>
+    <p style="font-size:18px">{{ explanation.body }}</p>
+    <div class="grid grid-3" style="margin-top:20px">
+      {% for card in explanation.cards %}
+        <div class="notice"><strong>{{ card.label }}</strong><p class="small muted">{{ card.meaning }}</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="stack">
+    <section class="card">
+      <h3>Ask Kathaa</h3>
+      <p class="muted small">Not clear yet? Ask in your own language, or tap an idea.</p>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="action" value="ask">
+        <div class="field"><input name="question" placeholder="Ask a follow-up question" aria-label="Follow-up question"></div>
+        <button class="btn-primary btn-small" type="submit">Ask</button>
+      </form>
+      <div class="row" style="margin-top:14px">
+        {% for item in explanation.followups %}<span class="pill line">{{ item }}</span>{% endfor %}
+      </div>
+      {% for item in session.state_data.followups %}
+        <div class="notice" style="margin-top:12px"><strong>{{ item.question }}</strong><p class="small muted" style="margin:6px 0 0">{{ item.answer }}</p></div>
+      {% endfor %}
+    </section>
+
+    <section class="card">
+      <h3>Up next</h3>
+      <p class="muted">3 to 5 quick questions, spoken or typed.</p>
+      {% if not session.recall_progress.is_complete %}
+        <a class="btn-ghost" href="{% url 'classroom-recall' session_id=session.id %}">Do the 3-2-1 memory lock first</a>
+      {% else %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="continue"><button class="btn-success" type="submit">Start the quiz</button></form>
+      {% endif %}
+    </section>
+
+    <section class="card card-flat">
+      <h3>Words from your ledger</h3>
+      {% for word in mistakes %}<div class="row spread small"><span>{{ word }}</span><span class="pill amber">practice</span></div>{% empty %}<p class="small muted">No ledger words yet.</p>{% endfor %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+:root {
+  --bg: #FAF8F4;
+  --surface: #FFFFFF;
+  --ink: #111827;
+  --muted: #55607A;
+  --line: #E6E2DA;
+  --primary: #4F46E5;
+  --primary-dark: #3730A3;
+  --primary-tint: #E0E7FF;
+  --success: #047857;
+  --success-bright: #10B981;
+  --success-tint: #D1FAE5;
+  --error: #B91C1C;
+  --error-tint: #FEE2E2;
+  --warning: #9A5200;
+  --warning-tint: #FFF1DB;
+  --reader-cream: #FFF6E0;
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --shadow: 0 8px 28px rgba(17, 24, 39, 0.06);
+}
+
+body[data-tint="on"] {
+  --bg: #FFFDF7;
+  --surface: #FFFBF0;
+}
+
+body[data-dyslexia="on"] {
+  --reader-font: "OpenDyslexic", "Lexend", "Segoe UI", sans-serif;
+  --reader-spacing: 0.08em;
+  --reader-word-spacing: 0.18em;
+}
+
+[data-text-size="24"] { --reader-size: 24px; }
+[data-text-size="30"] { --reader-size: 30px; }
+[data-text-size="36"] { --reader-size: 36px; }

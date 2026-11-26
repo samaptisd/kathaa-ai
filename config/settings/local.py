@@ -1,0 +1,9 @@
+from .base import *
+
+DEBUG = True
+ALLOWED_HOSTS = ["*"]
+DB_ENGINE = "sqlite"
+CHANNELS_IN_MEMORY = True
+CELERY_TASK_ALWAYS_EAGER = True
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False

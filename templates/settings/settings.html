@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Settings · Kathaa AI{% endblock %}
+
+{% block content %}
+<div
+  x-data="{
+    font: {{ prefs.dyslexia_font|yesno:'true,false' }},
+    tint: {{ prefs.cream_tint|yesno:'true,false' }},
+    syllables: {{ prefs.syllables|yesno:'true,false' }},
+    karaoke: {{ prefs.karaoke|yesno:'true,false' }},
+    size: {{ prefs.text_size }}
+  }"
+>
+  <p class="eyebrow">SETTINGS</p>
+  <h1>Make Kathaa comfortable for you</h1>
+
+  <div class="grid grid-2" style="margin-top:24px;align-items:start">
+    <section class="card">
+      <h2>Language</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="grid grid-2">
+          <div class="field"><label>Voice agent language</label><select name="voice_language">{% for code, label in prefs.voice_language.choices %}<option value="{{ code }}" {% if prefs.voice_language == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <div class="field"><label>Interface language</label><select name="ui_language">{% for code, label in prefs.ui_language.choices %}<option value="{{ code }}" {% if prefs.ui_language == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        </div>
+
+        <h3>Dyslexia UI</h3>
+        <label class="check"><input type="checkbox" name="dyslexia_font" value="1" x-model="font" {% if prefs.dyslexia_font %}checked{% endif %}> Dyslexia-friendly font</label>
+        <label class="check"><input type="checkbox" name="cream_tint" value="1" x-model="tint" {% if prefs.cream_tint %}checked{% endif %}> Warm cream background</label>
+        <label class="check"><input type="checkbox" name="syllables" value="1" x-model="syllables" {% if prefs.syllables %}checked{% endif %}> Split words into syllables</label>
+        <label class="check"><input type="checkbox" name="karaoke" value="1" x-model="karaoke" {% if prefs.karaoke %}checked{% endif %}> Karaoke word highlighting</label>
+        <div class="field"><label>Text size</label><select name="text_size" x-model.number="size">{% for value, label in prefs.text_size.choices %}<option value="{{ value }}" {% if prefs.text_size == value %}selected{% endif %}>{{ label }} · {{ value }}px</option>{% endfor %}</select></div>
+        <button class="btn-primary" type="submit">Save settings</button>
+      </form>
+
+      <h3 style="margin-top:26px">Account</h3>
+      <div class="notice"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><p class="small muted">Class {{ request.user.class_level|default:"—" }} · {{ request.user.get_role_display }}</p></div>
+      <div class="row" style="margin-top:12px"><a class="btn-ghost btn-small" href="{% url 'logout' %}">Sign out</a>
+        <form method="post" action="{% url 'delete-data' %}">{% csrf_token %}<button class="btn-small btn-ghost" type="submit" onclick="return confirm('Delete my data?')">Delete my data</button></form>
+      </div>
+    </section>
+
+    <aside class="stack">
+      <section class="card">
+        <h3>Live preview</h3>
+        <div
+          class="reader"
+          :style="`font-family:${font ? 'OpenDyslexic, Lexend, sans-serif' : 'Inter, sans-serif'};font-size:${size}px;background:${tint ? '#FFF6E0' : '#FFFFFF'};letter-spacing:${font ? '0.08em' : 'normal'};word-spacing:${font ? '0.18em' : 'normal'}`"
+        >
+          <span :class="karaoke ? 'word current' : 'word'">pho-to-syn-the-</span><span :class="karaoke ? 'word current' : 'word'">sis</span> is how plants make food.
+        </div>
+        <p class="small muted" style="margin-top:10px">Syllables: <span x-text="syllables ? 'On' : 'Off'"></span> · Karaoke: <span x-text="karaoke ? 'On' : 'Off'"></span></p>
+      </section>
+
+      <section class="card">
+        <h3>Parent or tutor sharing</h3>
+        <p class="muted small">Let a parent or your tutor see your mistake ledger and progress.</p>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="invite">
+          <div class="grid grid-2"><div class="field"><label>Email</label><input type="email" name="email" placeholder="parent@example.com"></div><div class="field"><label>Phone</label><input name="phone" placeholder="+91 98765 43210"></div></div>
+          <button class="btn-ghost btn-small" type="submit">Send invite</button>
+        </form>
+        <div class="stack" style="gap:6px;margin-top:14px">{% for invite in invites %}<div class="small"><span class="pill line">Invite {{ invite.email|default:invite.phone }}</span> {% if invite.accepted %}Accepted{% else %}Pending{% endif %}</div>{% endfor %}</div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
