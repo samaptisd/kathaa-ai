@@ -17,6 +17,7 @@
 </head>
 <body
   class="{% if studio %}studio{% endif %}"
+  data-theme="{{ theme|default:'black' }}"
   data-tint="{% if kathaa_settings.cream_tint %}on{% else %}off{% endif %}"
   data-dyslexia="{% if kathaa_settings.dyslexia_font %}on{% else %}off{% endif %}"
   data-karaoke="{% if kathaa_settings.karaoke %}on{% else %}off{% endif %}"
@@ -83,6 +84,11 @@
       {% endif %}
     </nav>
     <div class="nav-right">
+      <form method="post" action="{% url 'set-theme' %}" class="theme-switch" aria-label="{% trans 'Theme' %}">
+        {% csrf_token %}
+        <button type="submit" name="theme" value="black" class="theme-option {% if theme == 'black' %}active{% endif %}" aria-pressed="{% if theme == 'black' %}true{% else %}false{% endif %}">{% trans "Black" %}</button>
+        <button type="submit" name="theme" value="light" class="theme-option {% if theme == 'light' %}active{% endif %}" aria-pressed="{% if theme == 'light' %}true{% else %}false{% endif %}">{% trans "Light" %}</button>
+      </form>
       {% if request.user.is_authenticated %}
         <span class="lang-chip">{{ kathaa_settings.ui_language|default:request.user.language|upper }}</span>
         <span class="avatar" title="{{ request.user.display_name }}">{{ request.user.display_name|slice:":2"|upper }}</span>

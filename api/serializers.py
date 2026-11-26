@@ -17,7 +17,7 @@ class UserSerializer(serializers.ModelSerializer):
 class UserSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserSettings
-        fields = ["voice_language", "ui_language", "dyslexia_font", "cream_tint", "syllables", "karaoke", "text_size"]
+        fields = ["theme", "voice_language", "ui_language", "dyslexia_font", "cream_tint", "syllables", "karaoke", "text_size"]
 
 
 class ChapterSerializer(serializers.ModelSerializer):

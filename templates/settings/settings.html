@@ -6,6 +6,7 @@
 {% block content %}
 <div
   x-data="{
+    theme: '{{ prefs.theme }}',
     font: {{ prefs.dyslexia_font|yesno:'true,false' }},
     tint: {{ prefs.cream_tint|yesno:'true,false' }},
     syllables: {{ prefs.syllables|yesno:'true,false' }},
@@ -24,6 +25,7 @@
         <div class="grid grid-2">
           <div class="field"><label>Voice agent language</label><select name="voice_language">{% for code, label in prefs.voice_language.choices %}<option value="{{ code }}" {% if prefs.voice_language == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
           <div class="field"><label>Interface language</label><select name="ui_language">{% for code, label in prefs.ui_language.choices %}<option value="{{ code }}" {% if prefs.ui_language == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <div class="field" style="grid-column:1/-1"><label>Theme</label><select name="theme" x-model="theme"><option value="black" {% if prefs.theme == 'black' %}selected{% endif %}>Black · dark background</option><option value="light" {% if prefs.theme == 'light' %}selected{% endif %}>Light · bright background</option></select></div>
         </div>
 
         <h3>Dyslexia UI</h3>
@@ -47,7 +49,7 @@
         <h3>Live preview</h3>
         <div
           class="reader"
-          :style="`font-family:${font ? 'OpenDyslexic, Lexend, sans-serif' : 'Inter, sans-serif'};font-size:${size}px;background:${tint ? '#FFF6E0' : '#FFFFFF'};letter-spacing:${font ? '0.08em' : 'normal'};word-spacing:${font ? '0.18em' : 'normal'}`"
+          :style="`font-family:${font ? 'OpenDyslexic, Lexend, sans-serif' : 'Inter, sans-serif'};font-size:${size}px;background:${tint ? 'var(--reader-cream)' : 'var(--surface)'};letter-spacing:${font ? '0.08em' : 'normal'};word-spacing:${font ? '0.18em' : 'normal'}`"
         >
           <span :class="karaoke ? 'word current' : 'word'">pho-to-syn-the-</span><span :class="karaoke ? 'word current' : 'word'">sis</span> is how plants make food.
         </div>

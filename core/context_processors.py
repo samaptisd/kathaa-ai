@@ -1,5 +1,7 @@
 from django.conf import settings
 
+from accounts.models import UserSettings
+
 from .utils import get_user_settings
 
 
@@ -20,8 +22,16 @@ STEPS = [
 
 
 def preferences(request):
+    prefs = get_user_settings(request.user)
+    if prefs:
+        theme = prefs.theme
+    else:
+        theme = request.COOKIES.get("kathaa_theme", UserSettings.Theme.BLACK)
+        if theme not in UserSettings.Theme.values:
+            theme = UserSettings.Theme.BLACK
     return {
-        "kathaa_settings": get_user_settings(request.user),
+        "kathaa_settings": prefs,
+        "theme": theme,
         "demo_mode": settings.DEMO_MODE,
         "max_upload_mb": settings.MAX_UPLOAD_MB,
         "steps": STEPS,

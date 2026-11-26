@@ -2,6 +2,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const toggle = document.querySelector("[data-nav-toggle]");
   const links = document.querySelector("[data-nav-links]");
+  const themeSelect = document.querySelector('select[name="theme"]');
+  if (themeSelect) {
+    themeSelect.addEventListener("change", function () {
+      document.body.dataset.theme = themeSelect.value;
+    });
+  }
   if (toggle && links) {
     toggle.addEventListener("click", function () {
       links.classList.toggle("open");

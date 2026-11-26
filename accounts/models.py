@@ -64,12 +64,17 @@ class SponsorProfile(models.Model):
 
 
 class UserSettings(models.Model):
+    class Theme(models.TextChoices):
+        BLACK = "black", "Black"
+        LIGHT = "light", "Light"
+
     class TextSize(models.IntegerChoices):
         SMALL = 24, "Small"
         MEDIUM = 30, "Medium"
         LARGE = 36, "Large"
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="kathaa_settings")
+    theme = models.CharField(max_length=8, choices=Theme.choices, default=Theme.BLACK)
     voice_language = models.CharField(max_length=2, choices=User.Language.choices, default=User.Language.EN)
     ui_language = models.CharField(max_length=2, choices=User.Language.choices, default=User.Language.EN)
     dyslexia_font = models.BooleanField(default=False)

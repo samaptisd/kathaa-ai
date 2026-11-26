@@ -18,6 +18,7 @@ urlpatterns = [
     path("", include("classroom.urls")),
     path("market/", include("marketplace.urls")),
     path("settings/", core_views.SettingsView.as_view(), name="settings"),
+    path("settings/theme/", core_views.set_theme, name="set-theme"),
     path("settings/delete-data/", core_views.delete_my_data, name="delete-data"),
     path("studio/", include("studio.urls")),
     path("api/v1/", include("api.urls")),

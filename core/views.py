@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -72,6 +74,8 @@ class SettingsView(View):
                 phone=request.POST.get("phone", "").strip(),
             )
             return redirect("settings")
+        theme = request.POST.get("theme", prefs.theme)
+        prefs.theme = theme if theme in UserSettings.Theme.values else UserSettings.Theme.BLACK
         prefs.voice_language = request.POST.get("voice_language", prefs.voice_language)
         prefs.ui_language = request.POST.get("ui_language", prefs.ui_language)
         prefs.dyslexia_font = "dyslexia_font" in request.POST
@@ -83,6 +87,23 @@ class SettingsView(View):
         request.user.language = prefs.ui_language
         request.user.save(update_fields=["language"])
         return redirect("settings")
+
+
+def set_theme(request):
+    if request.method != "POST":
+        return redirect("/")
+    theme = request.POST.get("theme", UserSettings.Theme.BLACK)
+    if theme not in UserSettings.Theme.values:
+        theme = UserSettings.Theme.BLACK
+    referer = request.META.get("HTTP_REFERER", "/")
+    target = referer if urlparse(referer).netloc in ("", request.get_host()) else "/"
+    response = redirect(target)
+    response.set_cookie("kathaa_theme", theme, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    if request.user.is_authenticated:
+        prefs, _ = UserSettings.objects.get_or_create(user=request.user)
+        prefs.theme = theme
+        prefs.save(update_fields=["theme", "updated_at"])
+    return response
 
 
 @login_required
