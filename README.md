@@ -2,6 +2,10 @@
 
 A runnable Django MVP of the Kathaa AI classroom: OCR upload, 12-state guided reading, mispronunciation memory, spaced revision, tutor marketplace, heatmaps and 80/20 payouts. The UI follows `design.pdf` and supports Bengali, Hindi and English without requiring external AI keys.
 
+## Mobile app
+
+The Flutter mobile prototype lives in [`mobile_app/`](mobile_app/) with Android, iOS, and web runners. See [`mobile_app/README.md`](mobile_app/README.md) for setup and test commands.
+
 ## Quick start
 
 ```powershell
