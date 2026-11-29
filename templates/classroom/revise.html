@@ -7,6 +7,11 @@
 <p class="eyebrow">10 · SPACED REVISION · 2-7-30</p>
 <h1>Revise before you forget</h1>
 <p class="muted">Active recall plus spaced repetition. We bring a word back just before you would forget it.</p>
+{% if session %}
+  {% include "partials/_stepper.html" with session=session %}
+{% else %}
+  <button class="btn-ghost btn-small" type="button" style="margin-bottom:18px" data-speak="{{ voice_prompt }}" data-language="{{ voice_language }}">Listen to this step</button>
+{% endif %}
 {% if due %}<div class="notice ai" style="margin-top:18px"><strong>{{ due|length }} revision task{{ due|length|pluralize }} due today.</strong> Start with Day 2.</div>{% endif %}
 
 <div class="grid grid-4" style="margin-top:20px">
@@ -14,8 +19,9 @@
   <div class="card"><span class="pill line">Day 7</span><h3 style="margin-top:12px">Syllable drill</h3><p class="muted small">Flashcards + syllable practice</p></div>
   <div class="card"><span class="pill line">Day 30</span><h3 style="margin-top:12px">Mastery test</h3><p class="muted small">Chapter test at 70% pass mark</p></div>
   <div class="card">
-    <span class="pill line">Exam mode</span><h3 style="margin-top:12px">1-4-7 crunch</h3>
-    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="exam_mode"><button class="btn-small btn-ghost" type="submit">Turn on before exams</button></form>
+    <span class="pill {% if exam_mode %}green{% else %}line{% endif %}">Exam mode</span><h3 style="margin-top:12px">1-4-7 crunch</h3>
+    <p class="small muted">{% if exam_mode %}On · Day 1, 4 and 7 revision tasks are scheduled.{% else %}Off · add Day 1, 4 and 7 revision before exams.{% endif %}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="exam_mode"><button class="btn-small {% if exam_mode %}btn-ghost{% else %}btn-primary{% endif %}" type="submit">{% if exam_mode %}Turn off exam mode{% else %}Turn on before exams{% endif %}</button></form>
   </div>
 </div>
 

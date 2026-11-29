@@ -3,24 +3,37 @@ from django.shortcuts import redirect, render
 from django.views import View
 
 from classroom.fsm import advance, start_session
-from classroom.models import Session
+from classroom.models import Session, State, step_prompt
 from core.services import get_service
 
 from .models import Chapter
-from .services import UploadValidationError, create_chapter_from_upload, sync_chapter_words
+from .services import (
+    UploadValidationError,
+    create_chapter_from_upload,
+    sync_chapter_words,
+)
 
 
 class UploadView(LoginRequiredMixin, View):
     template_name = "chapters/upload.html"
 
+    def upload_context(self, request, **extra):
+        context = {
+            "step": "upload",
+            "voice_prompt": step_prompt(1, request.user.language),
+            "voice_language": request.user.language,
+        }
+        context.update(extra)
+        return context
+
     def get(self, request):
-        return render(request, self.template_name, {"step": "upload"})
+        return render(request, self.template_name, self.upload_context(request))
 
     def post(self, request):
         if request.POST.get("start_session"):
             session = Session.objects.filter(chapter_id=request.POST.get("chapter_id"), user=request.user).first()
             if session:
-                advance(session, "03_GREET", "04_READ", actor=request.user)
+                advance(session, State.READ, actor=request.user)
                 return redirect("classroom-read", session_id=session.id)
             return redirect("home")
 
@@ -42,7 +55,7 @@ class UploadView(LoginRequiredMixin, View):
                 class_level=request.POST.get("class_level") or None,
             )
         except UploadValidationError as error:
-            return render(request, self.template_name, {"step": "upload", "error": str(error)})
+            return render(request, self.template_name, self.upload_context(request, error=str(error)))
         start_session(chapter, request.user)
         return self.render_setup(request, chapter)
 
@@ -60,6 +73,8 @@ class UploadView(LoginRequiredMixin, View):
                 "step": "setup",
                 "chapter": chapter,
                 "session": session,
+                "voice_language": chapter.language,
+                "analysis_prompt": step_prompt(2, chapter.language),
                 "study": study,
                 "greeting": greeting,
                 "structure": structure,

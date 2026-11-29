@@ -69,7 +69,4 @@
   document.querySelectorAll("[data-simulate]").forEach((button) => {
     button.addEventListener("click", () => audio.sendSimulation(Number(button.dataset.simulate)));
   });
-  document.querySelectorAll("[data-speak]").forEach((button) => {
-    button.addEventListener("click", () => audio.speak(button.dataset.speak, language));
-  });
 })();

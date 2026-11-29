@@ -1,4 +1,64 @@
 window.KathaaAudio = (function () {
+  const LANGUAGE_TAGS = {
+    bn: ["bn-IN", "bn-BD", "bn"],
+    hi: ["hi-IN", "hi"],
+    en: ["en-IN", "en-US", "en-GB", "en"],
+  };
+
+  function languageTags(language) {
+    const code = String(language || "en").split("-")[0];
+    return LANGUAGE_TAGS[code] || [language || "en"];
+  }
+
+  function pickVoice(language) {
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    for (const tag of languageTags(language)) {
+      const exact = voices.find((voice) => voice.lang.toLowerCase() === tag.toLowerCase());
+      if (exact) return exact;
+      const prefix = tag.toLowerCase().split("-")[0];
+      const partial = voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix));
+      if (partial) return partial;
+    }
+    return null;
+  }
+
+  function speak(text, language) {
+    if (!text || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance === "undefined") return false;
+    window.speechSynthesis.cancel();
+    const utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.lang = languageTags(language)[0];
+    utterance.rate = 0.9;
+    const voice = pickVoice(language);
+    if (voice) utterance.voice = voice;
+    window.setTimeout(() => {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(utterance);
+    }, 50);
+    return true;
+  }
+
+  function buttonLanguage(button) {
+    const scope = button.closest("[data-language]");
+    return button.dataset.language || (scope && scope.dataset.language) || document.documentElement.lang || "en";
+  }
+
+  function bindSpeakButtons() {
+    document.querySelectorAll("[data-speak]").forEach((button) => {
+      if (button.dataset.speakBound === "true") return;
+      button.dataset.speakBound = "true";
+      button.addEventListener("click", () => speak(button.dataset.speak, buttonLanguage(button)));
+    });
+  }
+
+  if (window.speechSynthesis && typeof window.speechSynthesis.addEventListener === "function") {
+    window.speechSynthesis.addEventListener("voiceschanged", () => window.speechSynthesis.getVoices());
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindSpeakButtons);
+  } else {
+    bindSpeakButtons();
+  }
+
   function toBase64(buffer) {
     const bytes = new Uint8Array(buffer);
     let binary = "";
@@ -74,14 +134,9 @@ window.KathaaAudio = (function () {
     }
 
     speak(text, language) {
-      if (!window.speechSynthesis) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = language === "bn" ? "bn-IN" : language === "hi" ? "hi-IN" : "en-IN";
-      utterance.rate = 0.9;
-      window.speechSynthesis.speak(utterance);
+      return speak(text, language);
     }
   }
 
-  return { KathaaAudio };
+  return { KathaaAudio, speak, bindSpeakButtons };
 })();

@@ -21,6 +21,7 @@
         <textarea name="extracted_text" rows="12" aria-label="Extracted chapter text">{{ chapter.extracted_text }}</textarea>
         <button class="btn-small btn-ghost" type="submit" style="margin-top:10px">Save edited text</button>
       </form>
+      <button class="btn-ghost btn-small" type="button" style="margin-top:10px" data-speak="{{ analysis_prompt }}" data-language="{{ chapter.language }}">Listen to analysis</button>
       <div class="notice" style="margin-top:16px">
         <strong>Detected structure</strong>
         <p class="small muted">{% for heading in structure.headings %}{{ heading }} · {% endfor %}{{ structure.paragraphs|length }} paragraphs · {{ structure.diagram_captions|length }} diagram caption</p>
@@ -44,7 +45,7 @@
       <span class="pill">03 · Greet · Voice preview</span>
       <blockquote style="margin:18px 0;font-size:18px">“{{ greeting.text }}”</blockquote>
       <p class="small muted">Spoken in {{ chapter.get_language_display }} · voice {{ greeting.voice }}</p>
-      <button class="btn-ghost" type="button" data-speak="{{ greeting.text }}">Play greeting</button>
+      <button class="btn-ghost" type="button" data-speak="{{ greeting.text }}" data-language="{{ chapter.language }}">Play greeting</button>
       <form method="post" style="margin-top:22px">
         {% csrf_token %}
         <input type="hidden" name="chapter_id" value="{{ chapter.id }}">
@@ -55,6 +56,7 @@
   </div>
 {% else %}
   {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+  <button class="btn-ghost btn-small" type="button" style="margin-bottom:16px" data-speak="{{ voice_prompt }}" data-language="{{ voice_language }}">Listen to step 1</button>
   <form method="post" enctype="multipart/form-data" class="grid grid-2" style="align-items:start">
     {% csrf_token %}
     <section>

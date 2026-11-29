@@ -39,7 +39,7 @@
         <button class="btn-primary" type="button" data-listen>Listening… start mic</button>
         <button class="btn-ghost" type="button" data-stop-listen>Pause</button>
         <button class="btn-ghost" type="button" data-simulate="1">Simulate first read</button>
-        <button class="btn-ghost" type="button" data-speak="{{ session.chapter.extracted_text|truncatechars:180 }}">Hear it again</button>
+        <button class="btn-ghost" type="button" data-speak="{{ session.chapter.extracted_text|truncatechars:180 }}" data-language="{{ session.chapter.language }}">Hear it again</button>
       </div>
       <p class="small muted" style="margin-top:12px">Syllable splitting: <strong>{% if kathaa_settings.syllables %}On{% else %}Off{% endif %}</strong> · Cream tint: <strong>{% if kathaa_settings.cream_tint %}On{% else %}Off{% endif %}</strong> · Text size: {{ kathaa_settings.text_size }}px</p>
     </div>
@@ -60,7 +60,7 @@
         <h3 style="margin-top:14px">Kathaa says</h3>
         <p data-correction-text>{% if mistakes %}"Almost! Listen: {{ mistakes.0.expected }}. Now you try, slowly."{% else %}"Lovely reading. Let's lock it into memory."{% endif %}</p>
         <div class="row">
-          <button class="btn-ghost btn-small" type="button" data-speak="{% if mistakes %}{{ mistakes.0.expected }}{% else %}Well done{% endif %}">Hear it again</button>
+          <button class="btn-ghost btn-small" type="button" data-speak="{% if mistakes %}{{ mistakes.0.expected }}{% else %}Well done{% endif %}" data-language="{{ session.chapter.language }}">Hear it again</button>
           {% if mistakes %}
             <form method="post">{% csrf_token %}<input type="hidden" name="word" value="{{ mistakes.0.expected }}"><button class="btn-primary btn-small" name="action" value="repeat_word">Repeat the word</button></form>
           {% endif %}

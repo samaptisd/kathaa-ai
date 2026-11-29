@@ -5,9 +5,9 @@ VOICES = {
 }
 
 GREETINGS = {
-    "bn": "চলো অধ্যায় ১ শুরু করি। আনুমানিক সময়: {minutes} মিনিট।",
-    "hi": "चलो अध्याय १ शुरू करें। अनुमानित समय: {minutes} मिनट।",
-    "en": "Let's start Chapter 1. Estimated time: {minutes} minutes.",
+    "bn": "চলো অধ্যায় ১ শুরু করি। আজ শিখব sunlight and sugar। আনুমানিক সময়: {minutes} মিনিট।",
+    "hi": "चलो अध्याय १ शुरू करें। आज सीखेंगे sunlight and sugar। अनुमानित समय: {minutes} मिनट।",
+    "en": "Let's start Chapter 1. Today we'll learn about sunlight and sugar. Estimated time: {minutes} minutes.",
 }
 
 

@@ -6,7 +6,14 @@ from django.views import View
 
 from core.services import get_service
 from memory.models import RevisionTask
-from memory.services import advance_demo_day, complete_task, create_revision_tasks, due_tasks_for, ledger_words, record_word_event
+from memory.services import (
+    advance_demo_day,
+    complete_task,
+    create_revision_tasks,
+    due_tasks_for,
+    ledger_words,
+    record_word_event,
+)
 
 from . import fsm
 from .fsm import advance, all_chapters_passed
@@ -22,6 +29,7 @@ from .models import (
     Score,
     Session,
     State,
+    step_prompt,
 )
 
 
@@ -175,6 +183,8 @@ class ExplainView(LoginRequiredMixin, View):
                 data["followups"] = followups
         elif action == "continue":
             data["explanation_viewed"] = True
+            session.state_data = data
+            session.save(update_fields=["state_data"])
             ensure_quiz(session)
             advance(session, State.QUIZ, actor=request.user, note="Explanation acknowledged", context=data)
             return redirect("classroom-quiz", session_id=session.id)
@@ -259,12 +269,20 @@ class QuizView(LoginRequiredMixin, View):
 class RecallView(LoginRequiredMixin, View):
     template_name = "classroom/recall.html"
 
+    def unlock(self, request, session, progress):
+        if session.state == State.CORRECT:
+            progress.phase = RecallProgress.Phase.DONE
+            progress.unlocked_at = timezone.now()
+            progress.save(update_fields=["phase", "unlocked_at"])
+            advance(session, State.EXPLAIN, actor=request.user, note="3-2-1 recall lock completed")
+
     def get(self, request, session_id):
         session, response = get_session(request, session_id, (State.CORRECT, State.EXPLAIN))
         if response:
             return response
         progress = session.recall_progress
-        if progress.is_complete and session.state == State.EXPLAIN:
+        if progress.is_complete:
+            self.unlock(request, session, progress)
             return redirect("classroom-explain", session_id=session.id)
         ideas = ["Sunlight is the energy", "Leaves make sugar", "Water and air are the ingredients"]
         return render(request, self.template_name, {"session": session, "progress": progress, "ideas": ideas, "feedback": None})
@@ -274,6 +292,9 @@ class RecallView(LoginRequiredMixin, View):
         if response:
             return response
         progress = session.recall_progress
+        if progress.is_complete:
+            self.unlock(request, session, progress)
+            return redirect("classroom-explain", session_id=session.id)
         action = request.POST.get("action")
         feedback = None
         if action == "read_done":
@@ -301,11 +322,8 @@ class RecallView(LoginRequiredMixin, View):
                     progress.summary_passed = True
                 progress.record(action, result)
                 progress.save(update_fields=["blind_count", "phase", "summary_passed"])
-            if progress.is_complete and session.state == State.CORRECT:
-                progress.phase = RecallProgress.Phase.DONE
-                progress.unlocked_at = timezone.now()
-                progress.save(update_fields=["phase", "unlocked_at"])
-                advance(session, State.EXPLAIN, actor=request.user, note="3-2-1 recall lock completed")
+            if progress.is_complete:
+                self.unlock(request, session, progress)
                 return redirect("classroom-explain", session_id=session.id)
         ideas = ["Sunlight is the energy", "Leaves make sugar", "Water and air are the ingredients"]
         return render(request, self.template_name, {"session": session, "progress": progress, "ideas": ideas, "feedback": feedback})
@@ -320,6 +338,10 @@ class HomeworkView(LoginRequiredMixin, View):
             return response
         homework = ensure_homework(session) if session.state == State.HW_ASSIGN else session.homework
         submission = homework.submissions.order_by("-id").first()
+        if session.state == State.HW_ASSIGN and submission:
+            create_revision_tasks(session)
+            advance(session, State.NEXT_REV, actor=request.user, note="2-7-30 plan created")
+            return redirect("revise")
         return render(request, self.template_name, {"session": session, "homework": homework, "submission": submission})
 
     def post(self, request, session_id):
@@ -327,25 +349,26 @@ class HomeworkView(LoginRequiredMixin, View):
         if response:
             return response
         action = request.POST.get("action")
-        if action == "to_revision":
+        if action in {"to_revision", "submit_hw"}:
+            if action == "submit_hw":
+                homework = session.homework
+                image = request.FILES.get("homework_image")
+                graded = get_service("vision").grade(image, homework.questions, session.chapter.language)
+                HomeworkSubmission.objects.create(
+                    homework=homework,
+                    image=image,
+                    graded_json=graded,
+                    spoken_feedback=graded["spoken_feedback"],
+                )
+                for error in graded["errors"]:
+                    word = error.get("word")
+                    if word:
+                        record_word_event(session, None, word, error.get("heard", word), False, attempt_no=1, source="mock")
             create_revision_tasks(session)
             advance(session, State.NEXT_REV, actor=request.user, note="2-7-30 plan created")
             return redirect("revise")
-        if action == "submit_hw":
-            homework = session.homework
-            image = request.FILES.get("homework_image")
-            graded = get_service("vision").grade(image, homework.questions, session.chapter.language)
-            submission = HomeworkSubmission.objects.create(
-                homework=homework,
-                image=image,
-                graded_json=graded,
-                spoken_feedback=graded["spoken_feedback"],
-            )
-            for error in graded["errors"]:
-                word = error.get("word")
-                if word:
-                    record_word_event(session, None, word, error.get("heard", word), False, attempt_no=1, source="mock")
-            advance(session, State.CH_TEST, actor=request.user, note="Homework graded", force=True)
+        if action == "to_test" and session.state == State.HW_CHECK:
+            advance(session, State.CH_TEST, actor=request.user, note="Homework checked")
             return redirect("classroom-test", session_id=session.id)
         return redirect("classroom-homework", session_id=session.id)
 
@@ -356,7 +379,22 @@ class ReviseView(LoginRequiredMixin, View):
     def get(self, request):
         tasks = due_tasks_for(request.user)
         all_tasks = RevisionTask.objects.filter(user=request.user).order_by("due_day_index", "id")
-        return render(request, self.template_name, {"tasks": tasks, "all_tasks": all_tasks, "demo_mode": settings.DEMO_MODE})
+        session = Session.objects.filter(user=request.user, state__in=[State.NEXT_REV, State.HW_CHECK]).order_by("-id").first()
+        exam_mode = bool((session.state_data or {}).get("exam_mode")) if session else False
+        voice_language = session.chapter.language if session else request.user.language
+        return render(
+            request,
+            self.template_name,
+            {
+                "tasks": tasks,
+                "all_tasks": all_tasks,
+                "demo_mode": settings.DEMO_MODE,
+                "session": session,
+                "exam_mode": exam_mode,
+                "voice_prompt": session.voice_prompt if session else step_prompt(10, request.user.language),
+                "voice_language": voice_language,
+            },
+        )
 
     def post(self, request):
         action = request.POST.get("action")

@@ -2,6 +2,50 @@ import re
 
 KEY_IDEAS = ["sunlight is the energy", "leaves make sugar", "water and air are ingredients"]
 
+STOP_WORDS = {"a", "an", "and", "are", "the", "in", "is", "of", "or", "to", "with"}
+
+PUNCTUATION = ".,!?;:।،…()[]{}\"'"
+
+CONCEPT_ALIASES = {
+    "sunlight": {"sunlight", "sun light", "light", "sun", "সূর্যালোক", "সূর্য", "রোদ", "धूप", "प्रकाश", "सूर्य"},
+    "energy": {"energy", "power", "শক্তি", "ऊर्जा", "शक्ति"},
+    "leaf": {"leaf", "leaves", "পাতা", "পত্র", "पत्ता", "पत्ते", "पत्ती"},
+    "sugar": {"sugar", "food", "চিনি", "শর্করা", "খাদ্য", "चीनी", "शर्करा", "भोजन"},
+    "water": {"water", "জল", "পানি", "पानी", "जल"},
+    "air": {"air", "বাতাস", "বায়ু", "हवा", "वायु"},
+    "photosynthesis": {"photosynthesis", "সালোকসংশ্লেষ", "प्रकाश संश्लेषण"},
+    "chlorophyll": {"chlorophyll", "ক্লোরোফিল", "क्लोरोफिल"},
+}
+
+
+def _text_tokens(text):
+    return [token for raw in str(text).split() if (token := raw.strip(PUNCTUATION))]
+
+
+def _has_alias(text, tokens, aliases):
+    for alias in aliases:
+        alias = alias.lower()
+        if " " in alias:
+            if alias in text:
+                return True
+        elif alias in tokens:
+            return True
+    return False
+
+
+def _idea_matched(text, tokens, idea):
+    normalized = str(idea).lower()
+    if normalized in text:
+        return True
+    content = {token for token in _text_tokens(normalized) if token not in STOP_WORDS and len(token) > 3}
+    return bool(content) and len(content & tokens) >= min(2, len(content))
+
+
+def _term_matched(text, tokens, term):
+    normalized = str(term).lower()
+    aliases = {normalized} | set(CONCEPT_ALIASES.get(normalized, set()))
+    return _has_alias(text, tokens, aliases)
+
 QUIZ_BANK = [
     {
         "prompt": "What do plants need to make their food?",
@@ -109,7 +153,7 @@ class StubLlmService(_BaseLlmService):
         }
 
     def generate_quiz(self, chapter_text="", key_terms=None, language="en", count=4):
-        bank = MATHS_QUIZ_BANK if re.search(r"fraction|maths|percentage|बाजार|भाजन", chapter_text or "", re.I) else QUIZ_BANK
+        bank = MATHS_QUIZ_BANK if re.search(r"fraction|maths|percentage|बाजार|भाजन", chapter_text or "", re.IGNORECASE) else QUIZ_BANK
         selected = bank[: max(1, min(int(count or 4), len(bank)))]
         return [
             {
@@ -156,7 +200,6 @@ class StubLlmService(_BaseLlmService):
         words = list(missed_words or ["photosynthesis"])[:2]
         concepts = list(missed_concepts or ["chlorophyll"])[:2]
         first_word = words[0] if words else "photosynthesis"
-        second_word = words[1] if len(words) > 1 else "chlorophyll"
         return [
             {
                 "prompt": f'Write "{first_word}" and split it into syllables.',
@@ -182,19 +225,30 @@ class StubLlmService(_BaseLlmService):
 
     def check_recall(self, transcript="", key_ideas=None, key_terms=None, language="en"):
         text = (transcript or "").lower()
+        words = _text_tokens(text)
+        tokens = set(words)
+        word_count = len(words)
         ideas = [idea.lower() for idea in (key_ideas or KEY_IDEAS)]
         terms = [term.lower() for term in (key_terms or ["photosynthesis", "chlorophyll", "sunlight"])]
-        found_ideas = [idea for idea in ideas if idea in text]
-        found_terms = [term for term in terms if term in text]
-        word_count = len(re.findall(r"\w+", text))
-        passed = word_count >= 8 and (len(found_ideas) >= 1 or len(found_terms) >= 2)
+
+        found_ideas = [idea for idea in ideas if _idea_matched(text, tokens, idea)]
+        found_terms = [term for term in terms if _term_matched(text, tokens, term)]
+        found_concepts = [name for name, aliases in CONCEPT_ALIASES.items() if _has_alias(text, tokens, aliases)]
+        hits = set(found_concepts) | set(found_terms)
+        passed = word_count >= 5 and (bool(found_ideas) or len(hits) >= 2)
+        missing = [name for name in ("sunlight", "sugar") if name not in hits]
+        feedback = (
+            "Recall checked. The ideas are in your own words."
+            if passed
+            else f"Try once more and include {' and '.join(missing or ['the key ideas'])}."
+        )
         return {
             "passed": passed,
             "found_ideas": found_ideas,
             "found_terms": found_terms,
             "missing_ideas": [idea for idea in ideas if idea not in found_ideas],
             "word_count": word_count,
-            "feedback": "Recall checked. The ideas are in your own words." if passed else "Try once more and include sunlight and sugar.",
+            "feedback": feedback,
         }
 
 

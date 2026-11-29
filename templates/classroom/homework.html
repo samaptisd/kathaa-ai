@@ -46,6 +46,7 @@
         <p class="small muted" style="margin-top:12px">{{ submission.spoken_feedback }}</p>
         <p class="small muted">Errors are added to the ledger for Day-2 revision.</p>
       </section>
+      <form method="post" style="margin-top:14px">{% csrf_token %}<input type="hidden" name="action" value="to_test"><button class="btn-success" type="submit">Start chapter test</button></form>
     {% endif %}
   </aside>
 </div>

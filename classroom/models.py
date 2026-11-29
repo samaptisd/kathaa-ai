@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.db import models
 from django.utils import timezone
 
@@ -37,6 +39,79 @@ STATE_ROUTES = {
     State.FINAL_EXAM: "classroom-test",
 }
 
+STEP_PROMPTS = {
+    1: {
+        "en": "Step 1, Upload. Choose the chapter PDF or photo and upload it.",
+        "bn": "ধাপ ১, আপলোড। অধ্যায়ের পিডিএফ বা ছবি বেছে নিয়ে আপলোড করুন।",
+        "hi": "चरण 1, अपलोड। अध्याय का पीडीएफ या फ़ोटो चुनें और अपलोड करें।",
+    },
+    2: {
+        "en": "Step 2, Analyze. We are reading your chapter and finding the key ideas.",
+        "bn": "ধাপ ২, বিশ্লেষণ। আমরা আপনার অধ্যায় পড়ে মূল ধারণাগুলো খুঁজছি।",
+        "hi": "चरण 2, विश्लेषण। हम आपका अध्याय पढ़कर मुख्य विचार खोज रहे हैं।",
+    },
+    3: {
+        "en": "Step 3, Greet. Listen to your greeting, then start the class.",
+        "bn": "ধাপ ৩, অভিবাদন। অভিবাদন শুনুন, তারপর ক্লাস শুরু করুন।",
+        "hi": "चरण 3, अभिवादन। अपना अभिवादन सुनें, फिर क्लास शुरू करें।",
+    },
+    4: {
+        "en": "Step 4, Read. Read the chapter aloud and follow the words as you go.",
+        "bn": "ধাপ ৪, পড়া। অধ্যায়টি জোরে পড়ুন এবং পড়ার সাথে সাথে শব্দগুলো অনুসরণ করুন।",
+        "hi": "चरण 4, पढ़ना। अध्याय जोर से पढ़ें और पढ़ते समय शब्दों का अनुसरण करें।",
+    },
+    5: {
+        "en": "Step 5, Correct. Listen to the correction and repeat the word slowly.",
+        "bn": "ধাপ ৫, সংশোধন। সংশোধন শুনুন এবং শব্দটি ধীরে ধীরে পুনরাবৃত্তি করুন।",
+        "hi": "चरण 5, सुधार। सुधार सुनें और शब्द को धीरे-धीरे दोहराएँ।",
+    },
+    6: {
+        "en": "Step 6, Explain. Explain the chapter in your own words.",
+        "bn": "ধাপ ৬, ব্যাখ্যা। অধ্যায়টি নিজের কথায় ব্যাখ্যা করুন।",
+        "hi": "चरण 6, समझाना। अध्याय को अपने शब्दों में समझाएँ।",
+    },
+    7: {
+        "en": "Step 7, Quiz. Answer the questions to check what you remember.",
+        "bn": "ধাপ ৭, কুইজ। আপনি কতটুকু মনে রেখেছেন তা পরীক্ষা করতে প্রশ্নের উত্তর দিন।",
+        "hi": "चरण 7, क्विज़। आपको कितना याद है यह देखने के लिए प्रश्नों के उत्तर दें।",
+    },
+    8: {
+        "en": "Step 8, Score. Review your score and the words you missed.",
+        "bn": "ধাপ ৮, স্কোর। আপনার স্কোর এবং যে শব্দগুলো চূকেছে সেগুলো দেখুন।",
+        "hi": "चरण 8, अंक। अपने अंक और छूटे हुए शब्दों की समीक्षा करें।",
+    },
+    9: {
+        "en": "Step 9, Homework. Write the answers, upload your work, and continue.",
+        "bn": "ধাপ ৯, বাড়ির কাজ। উত্তর লিখুন, কাজ আপলোড করুন এবং এগিয়ে যান।",
+        "hi": "चरण 9, होमवर्क। उत्तर लिखें, अपना काम अपलोड करें और आगे बढ़ें।",
+    },
+    10: {
+        "en": "Step 10, Day two. Review the words due today and say them aloud.",
+        "bn": "ধাপ ১০, দ্বিতীয় দিন। আজকের শব্দগুলো পর্যালোচনা করে জোরে বলুন।",
+        "hi": "चरण 10, दूसरा दिन। आज के शब्दों की समीक्षा करें और जोर से बोलें।",
+    },
+    11: {
+        "en": "Step 11, Homework check. Start the next session and review your submission.",
+        "bn": "ধাপ ১১, বাড়ির কাজ যাচাই। পরবর্তী সেশন শুরু করুন এবং আপনার জমা দেওয়া কাজ দেখুন।",
+        "hi": "चरण 11, होमवर्क जाँच। अगला सत्र शुरू करें और अपना जमा किया काम देखें।",
+    },
+    12: {
+        "en": "Step 12, Chapter test. Answer the questions to pass this chapter.",
+        "bn": "ধাপ ১২, অধ্যায় পরীক্ষা। এই অধ্যায়ে উত্তীর্ণ হতে প্রশ্নের উত্তর দিন।",
+        "hi": "चरण 12, अध्याय परीक्षण। इस अध्याय में उत्तीर्ण होने के लिए प्रश्नों के उत्तर दें।",
+    },
+    13: {
+        "en": "Final exam. Answer all the questions to finish the course.",
+        "bn": "চূড়ান্ত পরীক্ষা। কোর্স শেষ করতে সব প্রশ্নের উত্তর দিন।",
+        "hi": "फाइनल परीक्षा। कोर्स पूरा करने के लिए सभी प्रश्नों के उत्तर दें।",
+    },
+}
+
+
+def step_prompt(number, language="en"):
+    prompts = STEP_PROMPTS.get(int(number), {})
+    return prompts.get(language) or prompts.get("en", "")
+
 
 class Session(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="sessions")
@@ -49,7 +124,7 @@ class Session(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-started_at"]
+        ordering: ClassVar[list[str]] = ["-started_at"]
 
     def __str__(self):
         return f"{self.user.username} · {self.chapter.title} · {self.state}"
@@ -61,6 +136,10 @@ class Session(models.Model):
     @property
     def progress_percent(self):
         return min(100, round(self.state_number / 13 * 100))
+
+    @property
+    def voice_prompt(self):
+        return step_prompt(self.state_number, self.chapter.language)
 
     @property
     def resume_url(self):
@@ -81,7 +160,7 @@ class StateTransition(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["created_at"]
+        ordering: ClassVar[list[str]] = ["created_at"]
 
 
 class RecallProgress(models.Model):
@@ -134,8 +213,8 @@ class WordEvent(models.Model):
     audio_uri = models.CharField(max_length=255, blank=True)
 
     class Meta:
-        ordering = ["timestamp", "id"]
-        indexes = [models.Index(fields=["session", "aligned"])]
+        ordering: ClassVar[list[str]] = ["timestamp", "id"]
+        indexes: ClassVar[list[models.Index]] = [models.Index(fields=["session", "aligned"])]
 
 
 class QuizQuestion(models.Model):
@@ -148,7 +227,7 @@ class QuizQuestion(models.Model):
     spoken = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["order"]
+        ordering: ClassVar[list[str]] = ["order"]
 
 
 class QuizAnswer(models.Model):
@@ -197,7 +276,7 @@ class ChapterTest(models.Model):
     ended_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        ordering = ["-started_at"]
+        ordering: ClassVar[list[str]] = ["-started_at"]
 
     @property
     def pass_mark(self):

@@ -6,5 +6,8 @@
       {{ number|stringformat:"02d" }} · {{ label }}
     </span>
   {% endfor %}
+  {% if session %}
+    <button class="btn-ghost btn-small" type="button" data-speak="{{ session.voice_prompt }}" data-language="{{ session.chapter.language }}">Listen to this step</button>
+  {% endif %}
 </div>
 {% endwith %}
