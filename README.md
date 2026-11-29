@@ -1,12 +1,23 @@
-# Kathaa AI web app
+# Kathaa AI
 
-A runnable Django MVP of the Kathaa AI classroom: OCR upload, 12-state guided reading, mispronunciation memory, spaced revision, tutor marketplace, heatmaps and 80/20 payouts. The UI follows `design.pdf` and supports Bengali, Hindi and English without requiring external AI keys.
+This repository contains the Kathaa AI Django web app and the Flutter mobile client.
 
-## Mobile app
+## Apps
 
-The Flutter mobile prototype lives in [`mobile_app/`](mobile_app/) with Android, iOS, and web runners. See [`mobile_app/README.md`](mobile_app/README.md) for setup and test commands.
+- **Web app (`/`):** a runnable Django MVP of the classroom with OCR upload, 12-state guided reading, mispronunciation memory, spaced revision, tutor marketplace, heatmaps and 80/20 payouts. The UI follows `design.pdf` and supports Bengali, Hindi and English without requiring external AI keys.
+- **Mobile app (`mobile_app/`):** an offline Flutter prototype of the learner and tutor journeys with Android, iOS, and web runners. See [`mobile_app/README.md`](mobile_app/README.md) for details.
 
-## Quick start
+### Mobile app quick start
+
+```powershell
+cd mobile_app
+flutter pub get
+flutter run
+flutter analyze
+flutter test
+```
+
+## Web app quick start
 
 ```powershell
 python -m venv .venv
